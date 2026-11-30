@@ -109,7 +109,7 @@ async function withDatabase(dir: string, body: (db: Database) => Promise<void>):
 
 async function applyMigrations(db: Database, url: string): Promise<void> {
   await db.query(await Deno.readTextFile("tests/sql/supabase.sql"));
-  await run(SUPABASE, ["migration", "up", "--db-url", url], { XQUIK_API_KEY: key["x-api-key"] });
+  await run(SUPABASE, ["migration", "up", "--yes", `--remote=${url}`], { XQUIK_API_KEY: key["x-api-key"] });
 }
 
 async function inTransaction(context: Deno.TestContext, db: Database, { name, run: body }: SqlStep): Promise<boolean> {
@@ -158,11 +158,11 @@ async function testPgtap(context: Deno.TestContext, db: Database, dir: string): 
 async function testCli(context: Deno.TestContext, db: Database, url: string): Promise<void> {
   await context.step("the Supabase advisors report nothing at any level", async () => {
     await db.query("select pg_stat_force_next_flush()");
-    await run(SUPABASE, ["db", "advisors", "--db-url", url, "--type", "all", "--level", "info", "--fail-on", "info"]);
+    await run(SUPABASE, ["db", "advisors", `--remote=${url}`, "--type", "all", "--level", "info", "--fail-on", "info"]);
   });
 
   await context.step(`${TYPES} matches supabase gen types for the public schema`, async () => {
-    const generated = await run(SUPABASE, ["gen", "types", "typescript", "--db-url", url, "--schema", "public"]);
+    const generated = await run(SUPABASE, ["gen", "types", "typescript", `--remote=${url}`, "--schema", "public"]);
     const expected = await formatted(normalizeTypes(await formatted(generated)));
     assertEquals(await Deno.readTextFile(TYPES), expected, "Run deno task types.");
     assertEquals(Constants, { public: { Enums: {} } }, "the public schema defines no enum types");
@@ -172,7 +172,9 @@ async function testCli(context: Deno.TestContext, db: Database, url: string): Pr
     const index = "'public.xquik_actions_operation_id'::regclass";
     await db.query(`update pg_catalog.pg_index set indisvalid = false where indexrelid = ${index}`);
     await db.query("delete from supabase_migrations.schema_migrations where version = '20261028150128'");
-    await run(SUPABASE, ["migration", "up", "--include-all", "--db-url", url], { XQUIK_API_KEY: key["x-api-key"] });
+    await run(SUPABASE, ["migration", "up", "--include-all", "--yes", `--remote=${url}`], {
+      XQUIK_API_KEY: key["x-api-key"],
+    });
     assertEquals(
       await db.query(`select indisvalid as valid from pg_catalog.pg_index where indexrelid = ${index}`),
       [
