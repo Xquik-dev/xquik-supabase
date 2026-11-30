@@ -6,7 +6,7 @@
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2007",
     "squawk-cli": "2.73.0",
-    "supabase": "2.122.0",
+    "supabase": "3.3.0",
     "typescript": "6.0.3"
   }
 }
