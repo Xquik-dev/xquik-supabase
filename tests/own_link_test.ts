@@ -26,7 +26,7 @@ async function ownLink(prepare: (link: string) => Promise<void>): Promise<Outcom
     await prepare(link);
     const { success } = await new Deno.Command("bin/own-link", { args: [`${dir}/target`, link], stderr: "null" })
       .output();
-    const points = await Deno.readLink(link).then((target) => target.replace(dir, "<dir>"), () => null);
+    const points = await Deno.readLink(link).then((target) => target.replace(dir, "<dir>")).catch(() => null);
     return { planted: await contents(link), points, success };
   } finally {
     await Deno.remove(dir, { recursive: true });
