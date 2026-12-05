@@ -383,10 +383,10 @@ run_check "mutation score ${mutation_minimum}%" "Mutation tests of every TypeScr
   "Add a test that fails on each surviving mutant listed above." mutation_tests
 
 current_check="Final tree check"
-if [[ -n "${status_commit}" ]]; then
-  head_commit="$(git rev-parse HEAD)"
-  tree_changes="$(git status --porcelain)"
-  [[ "${head_commit}" == "${status_commit}" && -z "${tree_changes}" ]] || {
+if [[ -z "${tree_changes}" ]]; then
+  final_commit="$(git rev-parse HEAD)"
+  final_changes="$(git status --porcelain)"
+  [[ "${final_commit}" == "${head_commit}" && -z "${final_changes}" ]] || {
     echo "check-local: the tree changed during the checks. Commit or remove the changes, then rerun." >&2
     exit 1
   }
