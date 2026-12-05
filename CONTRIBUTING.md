@@ -6,7 +6,7 @@ Run all commands from the repository root. Run `bin/check-local` before you open
 bin/check-local
 ```
 
-`bin/check-local` runs every check in this order. It stops at the first failure and says what to fix.
+`bin/check-local` runs every check in this order. It stops at the first failure and says what to fix. When the run starts on a clean tree, it also fails if a check leaves the tree changed.
 
 1. **Install the packages that bun.lock pins.** `bun install --frozen-lockfile` fails when `bun.lock` does not match `package.json`.
 2. **Suppression and exclusion ban.** `git grep` bans each pattern in `lint/banned-patterns.txt` in every file. The list covers every suppression comment, ignore entry and skipped test.
