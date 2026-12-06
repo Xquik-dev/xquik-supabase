@@ -13,7 +13,7 @@ const ANSWERED: readonly Reply[] = [
 const queueSteps: readonly SqlStep[] = [
   {
     name: "xquik.enqueue sends GET, POST and DELETE actions with pg_net, the Vault key and a 30 second timeout",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       await sql`select xquik.enqueue('getUser', '{"id": "NASA", "probe": "x y"}')`;
       await sql`select xquik.enqueue('createTweet', '{"text": "hi"}')`;
       await sql`select xquik.enqueue('cancelExtraction', '{"id": "7"}')`;
@@ -56,7 +56,7 @@ const queueSteps: readonly SqlStep[] = [
   },
   {
     name: "the send trigger leaves a row inserted with another status unsent",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       await sql`insert into public.xquik_actions (operation_id, status, request_id) values ('getUser', 'sent', 42)`;
       assertEquals(await sql`select status, request_id::integer as request from public.xquik_actions`, [
         { request: 42, status: "sent" },
@@ -66,7 +66,7 @@ const queueSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.enqueue rejects PATCH and PUT operations, which pg_net cannot send",
-    run: async ({ failure, sql }) => {
+    run: async ({ failure, sql }): Promise<void> => {
       const hint = "Run it with select xquik.call(...) instead.";
       assertEquals(
         [
@@ -82,7 +82,7 @@ const queueSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.collect finishes each action pg_net answered and leaves the rest sent",
-    run: async ({ enqueueAnswered, sql }) => {
+    run: async ({ enqueueAnswered, sql }): Promise<void> => {
       await inSequence(ANSWERED, async (answer) => {
         await enqueueAnswered(answer);
       });
@@ -109,7 +109,7 @@ const queueSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.schedule checks the operation, then schedules a job that enqueues it",
-    run: async ({ failure, query, sql }) => {
+    run: async ({ failure, query, sql }): Promise<void> => {
       assertEquals(
         [
           await failure(async () => await sql`select xquik.schedule('job', '* * * * *', 'nope')`),
@@ -138,7 +138,7 @@ const queueSteps: readonly SqlStep[] = [
   },
   {
     name: "the migration schedules xquik-collect every 10 seconds and drops nonces older than 10 minutes",
-    run: async ({ enqueueAnswered, query, sql }) => {
+    run: async ({ enqueueAnswered, query, sql }): Promise<void> => {
       const jobs = await sql`select jobname as name, schedule, command from cron.job
         where jobname like 'xquik-%' order by jobname`;
       assertEquals(jobs.map(({ name, schedule }) => ({ name, schedule })), [

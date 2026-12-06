@@ -109,7 +109,7 @@ function compilerHost(options: ts.CompilerOptions, graph: Graph, denoTypes: stri
   };
   return {
     ...host,
-    getSourceFile: (fileName, languageVersion) => {
+    getSourceFile: (fileName, languageVersion): ts.SourceFile | undefined => {
       const text = sources.get(fileName);
       if (typeof text === "string") {
         return ts.createSourceFile(fileName, text, languageVersion);

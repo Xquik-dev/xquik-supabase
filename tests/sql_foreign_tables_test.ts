@@ -84,7 +84,7 @@ async function changeForeignTables(sql: Sql): Promise<void> {
 const foreignTableSteps: readonly SqlStep[] = [
   {
     name: "every public GET operation that answers with JSON has a foreign table on its path with its path parameters",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       const catalog = await foreignTables(sql);
       const tables = new Map(catalog.map((table) => [table.name, table]));
       assertEquals(NO_JSON_ANSWER.filter((id) => publicGets.some((read) => read.id === id)), NO_JSON_ANSWER);
@@ -100,7 +100,7 @@ const foreignTableSteps: readonly SqlStep[] = [
   },
   {
     name: "list reads unwrap their list and page by their cursor, single reads keep the whole answer",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       const catalog = await foreignTables(sql);
       const tables = new Map(catalog.map(({ name, options, columns }) => [name, { columns, options }]));
       assertEquals(tables.get("search_tweets")?.options, {
@@ -126,7 +126,7 @@ const foreignTableSteps: readonly SqlStep[] = [
   },
   {
     name: "rerunning the foreign tables migration rebuilds only changed tables, drops stale ones and keeps the rest",
-    run: async ({ query, sql }) => {
+    run: async ({ query, sql }): Promise<void> => {
       const fresh = await foreignTables(sql);
       const before = await oids(sql);
       const freshOids = new Map(before.map(({ name, oid }) => [name, oid]));
@@ -150,7 +150,7 @@ const foreignTableSteps: readonly SqlStep[] = [
   },
   {
     name: "a view on a changed foreign table stops the foreign tables migration until you drop it",
-    run: async ({ failure, query, sql }) => {
+    run: async ({ failure, query, sql }): Promise<void> => {
       const fresh = await foreignTables(sql);
       await sql`create view public.nasa_posts as select attrs from xquik.search_tweets where q = 'NASA'`;
       await sql`alter foreign table xquik.search_tweets options (set endpoint '/old')`;

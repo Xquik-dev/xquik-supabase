@@ -81,12 +81,12 @@ async function inSequence<Item, Result>(
 function database(client: Client): Database {
   const sql = tagged(client);
   return {
-    enqueueAnswered: async ([status, type, content]) => {
+    enqueueAnswered: async ([status, type, content]): Promise<void> => {
       const [action] = await sql`select xquik.enqueue('getAccount') as id`;
       await sql`insert into net._http_response (id, status_code, content_type, content)
         select request_id, ${status}, ${type}, ${content} from public.xquik_actions where id = ${action?.["id"]}`;
     },
-    failure: async (statement) => {
+    failure: async (statement): Promise<Failure> => {
       await sql`savepoint failure`;
       const error = await assertRejects(statement, DatabaseError);
       await sql`rollback to savepoint failure`;
