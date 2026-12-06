@@ -7,7 +7,7 @@
     "npm:@supabase/supabase-js@2": "2.118.0",
     "npm:@types/pg@8": "8.23.1",
     "npm:deno@2.9.6": "2.9.6",
-    "npm:fallow@3.43.2": "3.43.2",
+    "npm:fallow@3.50.0": "3.50.0",
     "npm:fast-check@4": "4.10.2",
     "npm:oxlint-tsgolint@7.0.2008": "7.0.2008",
     "npm:oxlint@1.94.0": "1.94.0_oxlint-tsgolint@7.0.2008",
@@ -66,43 +66,43 @@
         "@noble/ciphers"
       ]
     },
-    "@fallow-cli/darwin-arm64@3.43.2": {
-      "integrity": "sha512-dJkGp1z7aBBMgI0YmN/hxkqSDEXaOw4pu0L8KtYXaQ9mnIUzPQ32xxTENFfoBh6GkbIJKrW2nlN5BEuCPj4CEQ==",
+    "@fallow-cli/darwin-arm64@3.50.0": {
+      "integrity": "sha512-0TgisLPSwGx6xGgS1I2XMu1N09BbJCvtA+6Ef0cLPC9FQ8CjiIxOtk02xbdSwjZfg061gVtLuIhHwnjQoVh0FA==",
       "os": ["darwin"],
       "cpu": ["arm64"]
     },
-    "@fallow-cli/darwin-x64@3.43.2": {
-      "integrity": "sha512-wKLRa2CsADlwD9eBxIh2gMjrQMl0VancYy0tfqXXdtPWwduOR/nOjyU7w3amB7LqsWB/DR6GBjrGk0DsDyvfPw==",
+    "@fallow-cli/darwin-x64@3.50.0": {
+      "integrity": "sha512-IknywK2fA3XlGV2bxH1jFr3X04odl+lc3DzZ4LwtComvXA0Yg8mjAu55xvd3ROlIEGFmg6tg9hJ5zH5Lg0kVPA==",
       "os": ["darwin"],
       "cpu": ["x64"]
     },
-    "@fallow-cli/linux-arm64-gnu@3.43.2": {
-      "integrity": "sha512-9I7v22bDTZgJNaynwDtdCLGrFDQ4oqA4sQ7fj7nDt587JoJ+W82vu1AXL9tnAlp8j1X3FJwTxyu+LFtWLD8uxg==",
+    "@fallow-cli/linux-arm64-gnu@3.50.0": {
+      "integrity": "sha512-mBo3V0f0MXVj27TrBznXFmq/3HPTKAXf7WP1OGn3QSF+JPcJLxhJWuzvY1VZ4yEfbJKG0OYEKWk1uHQsQcBolw==",
       "os": ["linux"],
       "cpu": ["arm64"]
     },
-    "@fallow-cli/linux-arm64-musl@3.43.2": {
-      "integrity": "sha512-3GIfib/S6Ql/gtncsa1LGzs7W3UpyGyP4HNko4nR8v99J3YYl8jjad2BYil/9FfOwdgQQUxDebCtplqJUcHV1Q==",
+    "@fallow-cli/linux-arm64-musl@3.50.0": {
+      "integrity": "sha512-ftr/nivticUqCbRiZKEEQuMijhesaR3UM4ykKndFYrFUvpa1+9+hI/Pb42wh9gcYWJi/QADuD3lAWS1V45ny6g==",
       "os": ["linux"],
       "cpu": ["arm64"]
     },
-    "@fallow-cli/linux-x64-gnu@3.43.2": {
-      "integrity": "sha512-ntmKYJ4BL22r57aQGg1xHs79PODnVlxsa7Y/fQvMI/puoLkC5QVlh9qJ0pyQAdgbdpgEnaJYIlOCYBHJHZsfpQ==",
+    "@fallow-cli/linux-x64-gnu@3.50.0": {
+      "integrity": "sha512-VjBCc4pdhGHygF7X1VB/jSnd4R4SZEIgNQyPkIbfjaJMqXkhT9gyxckFxBic5Jin5yocYv7jGneZK5qI5SR3wQ==",
       "os": ["linux"],
       "cpu": ["x64"]
     },
-    "@fallow-cli/linux-x64-musl@3.43.2": {
-      "integrity": "sha512-FL4nvFlnluVRWI7StbT+1KPThCm0scMKhleRiDAuWRb9vf6pF9DUP/lkxno45oDe1qADA/rBSQ0j0rchowt1Zw==",
+    "@fallow-cli/linux-x64-musl@3.50.0": {
+      "integrity": "sha512-Y4ja5jchi7DRj1zvFg9WZMuvYviLIjQfnw08KgUAmPYyzwXtrQBBEW3qgHWM2bgWeK6nHTK+bIZRvXcNbZzXDw==",
       "os": ["linux"],
       "cpu": ["x64"]
     },
-    "@fallow-cli/win32-arm64-msvc@3.43.2": {
-      "integrity": "sha512-FB4Tq7U2XYUDqGcxkn1J5ZDQ/eLR39vXCfrmJvmu6eWFJ32FD/4tonoO7ECjwjLq+Bct2+PIrKQTUiIkRXMtPg==",
+    "@fallow-cli/win32-arm64-msvc@3.50.0": {
+      "integrity": "sha512-jdClI3RkQ430GTePet4FFC3muHzZOzgntwTpcYVdPOgecpGJh4dmRyRX6xEqjhaN/aZkPfbM4ODAUHY+oGyXDw==",
       "os": ["win32"],
       "cpu": ["arm64"]
     },
-    "@fallow-cli/win32-x64-msvc@3.43.2": {
-      "integrity": "sha512-uIgg+wZYF6uLl+Gr6/LhqFtkUvKLIKMygxvBVdrq3b7Jom576OGoeHte/R0kalt0sd4LTJBXLeToP2a6Oh84dw==",
+    "@fallow-cli/win32-x64-msvc@3.50.0": {
+      "integrity": "sha512-jliD5xkVnnCT97fbtBNHf5D2FFfRhYMjWvq9OpReSUdBTfEKDPJdWCbxYgbYxqH3NkIGYor30IYqLtjdJNdUPA==",
       "os": ["win32"],
       "cpu": ["x64"]
     },
@@ -424,8 +424,8 @@
         "@noble/hashes"
       ]
     },
-    "fallow@3.43.2": {
-      "integrity": "sha512-ibOZSDgDZLIHYFWmxtF+JkdQEdcyTxgpGojtNbB7oJTW1jYyFc87lqUYVN3ZFEXHLBgysU+rcQ37v4x8kl3YIw==",
+    "fallow@3.50.0": {
+      "integrity": "sha512-UYX4g+Ec3HJkz7rCd6Bi9lRQvOmV92XZwCV2kZk9GrMTnOmjxOmsI2uv5UIhMo9sOiyzO7aZ0JyRFTZVexthBA==",
       "dependencies": [
         "detect-libc"
       ],
@@ -633,7 +633,7 @@
     "packageJson": {
       "dependencies": [
         "npm:deno@2.9.6",
-        "npm:fallow@3.43.2",
+        "npm:fallow@3.50.0",
         "npm:oxlint-tsgolint@7.0.2008",
         "npm:oxlint@1.94.0",
         "npm:squawk-cli@2.74.0",
