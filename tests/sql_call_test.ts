@@ -19,7 +19,7 @@ async function httpCalls(sql: Sql): Promise<Row[]> {
 const callSteps: readonly SqlStep[] = [
   {
     name: "xquik.call sends the method, URL, Vault key and JSON body with a 30 second timeout",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       await reply(sql, [http.created, "application/json", '{"id": "1"}']);
       assertEquals(await sql`select xquik.call('createTweet', '{"text": "hi"}') as answer`, [{ answer: { id: "1" } }]);
       assertEquals(await httpCalls(sql), [{
@@ -34,7 +34,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call fills path parameters and sends the rest as a query for GET and DELETE",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       await reply(sql, [http.ok, "application/json", "{}"]);
       await sql`select xquik.call('getUser', '{"id": "a b+c/d", "probe": "x y&z"}')`;
       await sql`select xquik.call('deleteDm', '{"userId": 1, "messageId": "m 2"}')`;
@@ -53,7 +53,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call sends to the xquik_base_url Vault secret without its trailing slash",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       await reply(sql, [http.ok, "application/json", "{}"]);
       await reply(sql, [http.created, "application/json", "{}"]);
       await sql`select vault.create_secret('http://localhost:8080/', 'xquik_base_url')`;
@@ -68,7 +68,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call rejects an unknown operation, non-object parameters and a missing path parameter",
-    run: async ({ failure, sql }) => {
+    run: async ({ failure, sql }): Promise<void> => {
       assertEquals(
         [
           await failure(async () => await sql`select xquik.call('nope')`),
@@ -90,7 +90,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call raises with a Vault hint when the xquik_api_key secret is empty or missing",
-    run: async ({ failure, sql }) => {
+    run: async ({ failure, sql }): Promise<void> => {
       await reply(sql, [http.ok, "application/json", "{}"]);
       await sql`update vault.secrets set secret = '' where name = 'xquik_api_key'`;
       const empty = await failure(async () => await sql`select xquik.call('getAccount')`);
@@ -105,7 +105,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call returns a 2xx answer as JSON, other text as a JSON string and no content as null",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       const answers: Array<readonly [Reply, unknown]> = [
         [[http.ok, "application/json", '{"id": "1"}'], { id: "1" }],
         [[http.lastSuccess, "Application/Problem+JSON; charset=utf-8", "[1]"], [ONE]],
@@ -123,7 +123,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.call raises the HTTP status with Xquik's error and message, or with the raw answer",
-    run: async ({ failure, sql }) => {
+    run: async ({ failure, sql }): Promise<void> => {
       const failures: Array<readonly [Reply, string]> = [
         [
           [http.notFound, "application/json", '{"error": "user_not_found", "message": "No user has that handle."}'],
@@ -143,7 +143,7 @@ const callSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.rows returns 1 row per item of the list field, or else the whole answer",
-    run: async ({ sql }) => {
+    run: async ({ sql }): Promise<void> => {
       const answers: Array<readonly [string, string, unknown[]]> = [
         ["searchTweets", '{"tweets": [{"id": "1"}, {"id": "2"}]}', [{ id: "1" }, { id: "2" }]],
         ["searchTweets", '{"tweets": []}', []],

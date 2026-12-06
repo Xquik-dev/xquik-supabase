@@ -58,22 +58,22 @@ const SQL_FUNCTION_BODY = /\bas \$\$[\s\S]*?\$\$/gu;
 const BODY_START = "as $$".length;
 const SQL_STRING = /'(?:[^']|'')*'/gu;
 const SQL_REWRITES: readonly Rewrite[] = [
-  [/ = /gu, () => " <> "],
-  [/ <> /gu, () => " = "],
-  [/ < /gu, () => " <= "],
-  [/ <= /gu, () => " < "],
-  [/ > /gu, () => " >= "],
-  [/ >= /gu, () => " > "],
-  [/(?<!between \S+) and /gu, () => " or "],
-  [/ or /gu, () => " and "],
-  [/ is null\b/gu, () => " is not null"],
-  [/ is not null\b/gu, () => " is null"],
-  [/(?<!not) between /gu, () => " not between "],
-  [/ not between /gu, () => " between "],
-  [/(?<!not) in \(/gu, () => " not in ("],
-  [/ not in \(/gu, () => " in ("],
-  [/\bnot found\b/gu, () => "found"],
-  [/(?<![\w.])\d+(?![\w.])/gu, (digits) => String(Number(digits) + SQL_NUMBER_STEP)],
+  [/ = /gu, (): string => " <> "],
+  [/ <> /gu, (): string => " = "],
+  [/ < /gu, (): string => " <= "],
+  [/ <= /gu, (): string => " < "],
+  [/ > /gu, (): string => " >= "],
+  [/ >= /gu, (): string => " > "],
+  [/(?<!between \S+) and /gu, (): string => " or "],
+  [/ or /gu, (): string => " and "],
+  [/ is null\b/gu, (): string => " is not null"],
+  [/ is not null\b/gu, (): string => " is null"],
+  [/(?<!not) between /gu, (): string => " not between "],
+  [/ not between /gu, (): string => " between "],
+  [/(?<!not) in \(/gu, (): string => " not in ("],
+  [/ not in \(/gu, (): string => " in ("],
+  [/\bnot found\b/gu, (): string => "found"],
+  [/(?<![\w.])\d+(?![\w.])/gu, (digits): string => String(Number(digits) + SQL_NUMBER_STEP)],
 ];
 
 function lineAt(text: string, offset: number): number {
@@ -180,7 +180,7 @@ function sqlMutants(file: string, text: string): Mutant[] {
       to: match.index + match[0].length,
     }));
     const inString = (start: number): boolean => strings.some(({ from, to }) => start >= from && start < to);
-    const rewrites: Rewrite[] = [[SQL_STRING, (literal) => emptied(literal, "'")], ...SQL_REWRITES];
+    const rewrites: Rewrite[] = [[SQL_STRING, (literal): string => emptied(literal, "'")], ...SQL_REWRITES];
     return rewrites.flatMap(([pattern, replace]) =>
       [...code.matchAll(pattern)].filter((match) => pattern === SQL_STRING || !inString(match.index)).map((match) => {
         const start = offset + match.index;

@@ -59,7 +59,7 @@ async function outcomeAs(db: Database, table: Table, role: string): Promise<Row>
 const tableSteps: readonly SqlStep[] = [
   {
     name: "row level security denies anon and authenticated every operation even after a grant",
-    run: async (db) => {
+    run: async (db): Promise<void> => {
       const outcomes = await inSequence(TABLES, async (table) => {
         await db.query(`insert into ${table.name} ${table.row} on conflict do nothing`);
         return await inSequence(CLIENT_ROLES, async (role) => await outcomeAs(db, table, role));
@@ -81,7 +81,7 @@ const tableSteps: readonly SqlStep[] = [
   },
   {
     name: "xquik.collect finds the sent actions among finished ones through xquik_actions_sent",
-    run: async (db) => {
+    run: async (db): Promise<void> => {
       await db.sql`insert into public.xquik_actions (operation_id, status, request_id, finished_at)
         select 'getAccount', 'succeeded', n, now() from generate_series(1, 10000) n`;
       await db.enqueueAnswered([http.ok, "application/json", '{"ok": true}']);
@@ -93,7 +93,7 @@ const tableSteps: readonly SqlStep[] = [
   },
   {
     name: "reading events in order walks xquik_events_order",
-    run: async (db) => {
+    run: async (db): Promise<void> => {
       await db.sql`insert into public.xquik_events (stream_event_id, event_type, occurred_at, payload)
         select n::text, 'tweet.new', timestamptz '2026-10-28' + n * interval '1 second', '{}' from generate_series(1, 10000) n`;
       await db.sql`analyze public.xquik_events`;
@@ -108,7 +108,7 @@ const tableSteps: readonly SqlStep[] = [
   {
     name:
       "rerunning the registry migration restores changed operations and drops stale ones no action uses, looking up their actions through xquik_actions_operation_id",
-    run: async (db) => {
+    run: async (db): Promise<void> => {
       await db.sql`update xquik.operations set path = '/old', list_field = 'old' where operation_id = 'getUser'`;
       await db.sql`insert into public.xquik_actions (operation_id, status, request_id, finished_at)
         select o.operation_id, 'succeeded', n, now() from xquik.operations o, generate_series(1, 100) n`;
