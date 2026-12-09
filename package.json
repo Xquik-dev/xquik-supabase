@@ -2,7 +2,7 @@
   "private": true,
   "devDependencies": {
     "deno": "2.9.6",
-    "fallow": "3.50.0",
+    "fallow": "3.52.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "squawk-cli": "2.74.0",
