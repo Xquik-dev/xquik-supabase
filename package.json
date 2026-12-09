@@ -4,7 +4,7 @@
     "deno": "2.9.6",
     "fallow": "3.50.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.0.2009",
     "squawk-cli": "2.74.0",
     "supabase": "3.5.0",
     "typescript": "6.0.3"
