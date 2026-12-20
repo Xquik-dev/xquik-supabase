@@ -1,4 +1,4 @@
-# X (Twitter) data & API in Supabase with Xquik
+# X (Twitter) Data & API in Supabase with Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -8,8 +8,7 @@ This Supabase toolkit calls the Xquik X (Twitter) API.
 Use this Supabase toolkit to query X (Twitter) data, tweets & posts from SQL.
 Edge Functions call the X (Twitter) API and store signed webhook events.
 
-Xquik is the world's fastest, cheapest X (Twitter) scraper and API service.
-It delivers the most complete X (Twitter) data.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -74,7 +73,7 @@ Run `select * from xquik.operations` to list every operation id.
 Only the service role runs these functions.
 Call them from SQL, cron jobs, triggers or a server with that role's key.
 
-## Call Xquik from a Supabase edge function
+## Call Xquik from an Edge Function
 
 `createXquik()` reads `XQUIK_API_KEY` & returns the typed client.
 

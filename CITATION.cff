@@ -4,7 +4,7 @@ title: Xquik Supabase X (Twitter) toolkit
 type: software
 abstract: >-
   Supabase X (Twitter) toolkit for Xquik in SQL & Edge Functions.
-  Call the X (Twitter) API and store signed X (Twitter) webhook events.
+  Call the Twitter API and store signed Twitter webhook events.
 authors:
   - name: Xquik
     website: https://xquik.com
