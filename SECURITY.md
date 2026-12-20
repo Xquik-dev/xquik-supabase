@@ -1,4 +1,4 @@
-# Security Policy
+# Security policy
 
 Never include Xquik API keys, webhook secrets or Supabase keys in issues, pull
 requests, examples, logs or tests.

@@ -3,6 +3,7 @@ message: "Write '%s' in sentence case."
 level: error
 match: $sentence
 scope:
+  - heading.h1
   - heading.h2
   - heading.h3
   - heading.h4
@@ -11,6 +12,8 @@ scope:
 exceptions:
   - API
   - SQL
+  - Supabase
   - Edge Functions?
   - Twitter
   - X
+  - Xquik
