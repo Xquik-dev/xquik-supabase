@@ -1,11 +1,12 @@
 # X (Twitter) Data & API in Supabase with Xquik
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
-[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Supabase toolkit calls the Xquik API.
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
-Use this Supabase toolkit by Xquik to read X (Twitter) data from SQL.
-Edge Functions call the same API, and a receiver stores signed webhook events.
+[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+This Supabase toolkit calls the Xquik X (Twitter) API.
+
+Use this Supabase toolkit to query X (Twitter) data, tweets & posts from SQL.
+Edge Functions call the X (Twitter) API and store signed webhook events.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -132,7 +133,7 @@ select xquik.schedule('nasa-tweets', '*/15 * * * *', 'getUserTweets', '{"id": "N
 ## Run actions from rows
 
 Insert a row into `public.xquik_actions` from your app, a trigger or a Database Webhook.
-pg_net sends it after your transaction commits.
+Then `pg_net` sends it after your transaction commits.
 The `xquik-collect` cron job copies finished answers every 10 seconds.
 
 ```sql
@@ -145,7 +146,7 @@ limit 1;
 ```
 
 `status` moves from `sent` to `succeeded` or `failed`.
-pg_net sends only `GET`, `POST` & `DELETE`.
+`pg_net` sends only `GET`, `POST` & `DELETE`.
 Run PATCH & PUT operations with `xquik.call`.
 
 ## Receive X (Twitter) webhook events
@@ -214,8 +215,8 @@ Private reads & account actions need a connected X (Twitter) account.
 
 ### Is this the official X (Twitter) API?
 
-No. Xquik runs its own REST API.
-This toolkit calls that API, not the official X (Twitter) API.
+No. Xquik runs an independent X (Twitter) API alternative.
+This Supabase toolkit calls Xquik's REST API, not the official API.
 
 ## Develop
 

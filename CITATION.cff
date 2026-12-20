@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: If you use Xquik Supabase Twitter toolkit, cite it using this metadata.
-title: Xquik Supabase Twitter toolkit
+message: If you use the Xquik Supabase X (Twitter) toolkit, cite it using this metadata.
+title: Xquik Supabase X (Twitter) toolkit
 type: software
 abstract: >-
-  Supabase Twitter toolkit for Xquik. Call the Twitter API from Edge Functions
-  & SQL and receive signed Twitter webhook events in Supabase.
+  Supabase X (Twitter) toolkit for Xquik in SQL & Edge Functions.
+  Call the Twitter API and store signed Twitter webhook events.
 authors:
   - name: Xquik
     website: https://xquik.com
