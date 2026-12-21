@@ -5,8 +5,8 @@
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Supabase toolkit calls the Xquik X (Twitter) API.
 
-Use this Supabase toolkit to query X (Twitter) data, tweets & posts from SQL.
-Edge Functions call the X (Twitter) API and store signed webhook events.
+Use this Supabase toolkit to search tweets & query X (Twitter) data from SQL.
+Edge Functions call the X (Twitter) data API and store signed webhook events.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -22,7 +22,8 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 ## Install the Supabase X (Twitter) toolkit
 
 You need the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) & Docker.
-Get an API key & a webhook secret from your [Xquik account](https://xquik.com).
+Create an API key on [API Keys](https://dashboard.xquik.com/en/api-keys) in your [Xquik account](https://xquik.com).
+Copy a webhook secret from your dashboard too.
 
 ```bash
 git clone https://github.com/Xquik-dev/xquik-supabase.git
@@ -35,6 +36,7 @@ Git ignores that file.
 
 ## Call the X (Twitter) API from SQL
 
+Run a tweet search or pass `since:` & `until:` to search tweets by date.
 Open the SQL editor of your local Studio and run these lines.
 `xquik.call` returns the JSON answer.
 `xquik.rows` returns 1 row per list item.
@@ -73,7 +75,7 @@ Run `select * from xquik.operations` to list every operation id.
 Only the service role runs these functions.
 Call them from SQL, cron jobs, triggers or a server with that role's key.
 
-## Call Xquik from an Edge Function
+## Call Xquik from a Supabase edge function
 
 `createXquik()` reads `XQUIK_API_KEY` & returns the typed client.
 
@@ -151,6 +153,7 @@ Run PATCH & PUT operations with `xquik.call`.
 
 ## Receive X (Twitter) webhook events
 
+Pair an X (Twitter) monitor with this X (Twitter) webhook receiver for live rows.
 The `xquik-webhook` function stores each event in `public.xquik_events`.
 It checks the signature, the timestamp & the nonce first.
 It writes with the secret key named `default`.
@@ -208,10 +211,15 @@ The signature check replaces it.
 
 ## Questions
 
+### How does X (Twitter) API pricing work with Supabase?
+
+Each tweet or profile read costs 1 credit, or $0.00015 pay as you go.
+See full rates in the [billing guide](https://docs.xquik.com/guides/billing).
+
 ### Do I need an X (Twitter) developer account?
 
 No. Public reads need only an Xquik API key.
-Private reads & account actions need a connected X (Twitter) account.
+Posting, replying & other X (Twitter) write actions need a connected account.
 
 ### Is this the official X (Twitter) API?
 
