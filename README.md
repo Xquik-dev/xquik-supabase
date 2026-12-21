@@ -7,6 +7,7 @@ This Supabase toolkit calls the Xquik X (Twitter) API.
 
 Use this Supabase toolkit to search tweets & query X (Twitter) data from SQL.
 Edge Functions call the X (Twitter) data API and store signed webhook events.
+Pay-as-you-go reads cost $0.00015 per result.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -22,7 +23,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 ## Install the Supabase X (Twitter) toolkit
 
 You need the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) & Docker.
-Create an API key on [API Keys](https://dashboard.xquik.com/en/api-keys) in your [Xquik account](https://xquik.com).
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup) and create an API key on [API Keys](https://dashboard.xquik.com/en/api-keys).
 Copy a webhook secret from your dashboard too.
 
 ```bash
@@ -213,8 +214,15 @@ The signature check replaces it.
 
 ### How does X (Twitter) API pricing work with Supabase?
 
-Each tweet or profile read costs 1 credit, or $0.00015 pay as you go.
-See full rates in the [billing guide](https://docs.xquik.com/guides/billing).
+Each tweet or profile read costs 1 credit, or $0.00015 pay as you go, with a $10 minimum top-up and monthly plans from $20.
+See full rates in the [billing guide](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing).
+
+## Accountless access & remote MCP
+
+Need accountless REST access outside Supabase?
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup, at $0.00015 per result.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+For MCP clients, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ### Do I need an X (Twitter) developer account?
 
@@ -249,6 +257,11 @@ It also proves that every event type gets a receiver result.
 
 - [Xquik Supabase guide](https://docs.xquik.com/guides/supabase)
 - [Xquik API reference](https://docs.xquik.com/api-reference/overview)
+- [Xquik llms.txt](https://xquik.com/llms.txt)
+- [Docs llms.txt](https://docs.xquik.com/llms.txt)
+- [Guest Wallets guide](https://docs.xquik.com/guides/guest-wallets)
+- [MPP quickstart](https://docs.xquik.com/mpp/quickstart)
+- [MCP guide](https://docs.xquik.com/mcp/overview)
 - [Webhook signature verification](https://docs.xquik.com/webhooks/verification)
 - [Organization support policy](https://github.com/Xquik-dev/.github/blob/main/SUPPORT.md)
 - [Security policy](SECURITY.md)
