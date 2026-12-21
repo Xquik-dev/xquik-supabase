@@ -10456,7 +10456,7 @@
             "in": "query",
             "required": true,
             "schema": { "type": "string", "maxLength": 64 },
-            "description": "X handle (without the `@` prefix) of the connected X account used to read the conversation. The account must be a participant in the conversation.\n"
+            "description": "X handle (without `@`) of your connected X account in this conversation.\n"
           },
           { "$ref": "#/components/parameters/CollectionCursor" },
           {
@@ -10545,7 +10545,7 @@
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "402": { "$ref": "#/components/responses/PaymentRequired" },
           "403": {
-            "description": "DM read forbidden. The connected account may not be in the conversation, or it may be restricted or need reauthentication. A `paid_reads` key gets `forbidden`. Check the error code, then fix the account or use a Full access key.\n",
+            "description": "X refused the conversation. Your account may lack access, be restricted, or need reauthentication. A `paid_reads` key gets `forbidden`. Check the error code, then fix the account or use a Full access key.\n",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" },
@@ -10553,7 +10553,7 @@
                   "dmNotPermitted": {
                     "value": {
                       "error": "dm_not_permitted",
-                      "message": "X rejected the DM read. The connected account is not a participant in this conversation, or it needs reauthentication. Reconnect the account on the dashboard and try again."
+                      "message": "X refused this conversation. The connected account is not a participant in it, or it needs reauthentication. Reconnect the account at dashboard.xquik.com/x-accounts & try again."
                     }
                   },
                   "accountRestricted": { "value": { "error": "account_restricted" } },
@@ -16855,7 +16855,7 @@
               "xReadLimit": {
                 "value": {
                   "error": "x_api_rate_limited",
-                  "message": "Your X account hit X's read limit. Try again in 10 minutes.",
+                  "message": "X's read limit for this request is spent. Try again in 10 minutes.",
                   "retryAfter": 600
                 }
               }
