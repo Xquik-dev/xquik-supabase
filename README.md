@@ -217,13 +217,6 @@ The signature check replaces it.
 Each tweet or profile read costs 1 credit, or $0.00015 pay as you go, with a $10 minimum top-up and monthly plans from $20.
 See full rates in the [billing guide](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing).
 
-## Accountless access & remote MCP
-
-Need accountless REST access outside Supabase?
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup, at $0.00015 per result.
-For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-For MCP clients, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
-
 ### Do I need an X (Twitter) developer account?
 
 No. Public reads need only an Xquik API key.
@@ -233,6 +226,13 @@ Posting, replying & private reads such as bookmarks need a connected X (Twitter)
 
 No. Xquik runs an independent X (Twitter) API alternative.
 This Supabase toolkit calls Xquik's REST API, not the official API.
+
+## Access without an account & remote MCP
+
+Need REST access without an account outside Supabase?
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 without signing up, at $0.00015 per result.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+For MCP clients, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ## Develop
 

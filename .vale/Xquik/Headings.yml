@@ -10,6 +10,7 @@ scope:
   - heading.h6
 exceptions:
   - API
+  - MCP
   - SQL
   - Edge Functions?
   - Twitter
