@@ -5,9 +5,10 @@
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Supabase toolkit calls the Xquik X (Twitter) API.
 
-Use this Supabase toolkit to search tweets & query X (Twitter) data from SQL.
+Use this Supabase toolkit to search tweets, read posts & query X (Twitter) data from SQL.
 Edge Functions call the X (Twitter) data API and store signed webhook events.
-Pay-as-you-go reads cost $0.00015 per result.
+Pay-as-you-go reads cost USD 0.00015 per unique, delivered, filter-matching result.
+Public reads and search run on Xquik's own infrastructure without an X account or X developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -68,6 +69,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 ## Call more operations
 
+The toolkit exposes 190 public X (Twitter) API operations in `xquik.operations`.
 Path parameters such as `id` go into the URL.
 Other parameters go into the query string for GET & DELETE.
 They go into the JSON body for other methods.
@@ -156,14 +158,18 @@ Run PATCH & PUT operations with `xquik.call`.
 
 Pair an X (Twitter) monitor with this X (Twitter) webhook receiver for live rows.
 The `xquik-webhook` function stores each event in `public.xquik_events`.
-It checks the signature, the timestamp & the nonce first.
+It verifies `X-Xquik-Signature` as the `sha256=` HMAC-SHA256 digest of `<timestamp>.<nonce>.<rawBody>`.
+It requires `X-Xquik-Timestamp` within 5 minutes and stores each `X-Xquik-Nonce` in `public.xquik_webhook_nonces`.
 It writes with the secret key named `default`.
 It keeps working after you turn off the legacy API keys.
 
 - Every event type & the test alert get a 200.
 - A retry of a stored event gets a 200 and adds no row.
 - A bad signature, an old timestamp or a reused nonce gets a 401.
+- A non-POST request gets a 405 with an `Allow` header set to `POST`.
 - A storage error gets a 503, so Xquik retries the delivery.
+
+Active 1-second monitors cost 30 credits per active monitor-hour, with stored events and signed webhooks included.
 
 Read events in order with `order by occurred_at, stream_event_id`.
 
@@ -210,6 +216,51 @@ Your webhook URL is `https://your-project-ref.supabase.co/functions/v1/xquik-web
 `supabase/config.toml` turns off the JWT check for this function.
 The signature check replaces it.
 
+## Migrate from TwitterAPI.io
+
+TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
+Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Empty searches, retries, failed calls, and filtered rows cost 0 credits.
+Both services authenticate with the `x-api-key` header and paginate with `next_cursor` and `cursor`.
+Replace retired TwitterAPI.io HTTP requests with SQL functions, foreign tables, or `createXquik()` in Edge Functions.
+
+| Retired TwitterAPI.io route                      | Supabase SQL or Edge Function replacement                           | Key parameter changes                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GET /twitter/tweet/advanced_search`             | `xquik.rows('searchTweets', ...)` or `xquik.search_tweets`          | Rename `query` to `q`, keep `queryType` and `cursor`                                           |
+| `GET /twitter/user/info`                         | `xquik.call('getUser', ...)` or `xquik.get_user`                    | Pass username or ID as `id`                                                                    |
+| `GET /twitter/user/last_tweets`                  | `xquik.rows('getUserTweets', ...)` or `xquik.get_user_tweets`       | Pass username or ID as `id`, keep `cursor`                                                     |
+| `GET /twitter/user/search`                       | `xquik.rows('searchUsers', ...)` or `xquik.search_users`            | Rename `query` to `q`, keep `cursor`                                                           |
+| `GET /twitter/user/followers`                    | `xquik.rows('getUserFollowers', ...)` or `xquik.get_user_followers` | Pass username or ID as `id`, keep `cursor`                                                     |
+| `GET /twitter/user/check_follow_relationship`    | `xquik.call('checkFollow', ...)` or `xquik.check_follow`            | Rename `source_user_name` and `target_user_name` to `source` and `target`                      |
+| `GET /twitter/trends`                            | `xquik.call('getXTrends', ...)` or `xquik.get_x_trends`             | Keep `woeid` and `count`                                                                       |
+| `POST /oapi/tweet_filter/add_rule` and WebSocket | `xquik.call('createKeywordMonitor', ...)` and `xquik-webhook`       | Rename `value` to `query`, pass `eventTypes`, and store signed events in `public.xquik_events` |
+
+Query recent tweets and user timelines straight from Postgres instead of calling retired TwitterAPI.io URLs.
+
+```sql
+select attrs ->> 'id' as tweet_id, attrs ->> 'text' as text
+from xquik.search_tweets
+where q = 'from:NASA' and "queryType" = 'Latest'
+limit 20;
+
+select attrs ->> 'text'
+from xquik.get_user_tweets
+where id = 'NASA'
+limit 20;
+```
+
+Public reads and search run on Xquik's own infrastructure without an X account or login cookies.
+Connected X accounts serve only posting and write actions.
+Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
+
+## Rate limits
+
+Read endpoints allow 500 requests per second per account.
+Change endpoints allow 6,000 requests per minute, and connected-account X actions allow 120 requests per minute.
+Every authenticated response sends `RateLimit-Policy` and `RateLimit` headers.
+Requests over the limit return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
+See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to handle Twitter rate limit exceeded errors.
+
 ## Questions
 
 ### How does X (Twitter) API pricing work with Supabase?
@@ -219,9 +270,9 @@ It charges only for delivered, unique, filter-matching results.
 No monthly subscription is required, and no free tier exists on Xquik or marketplaces.
 
 - **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
-- **Starter plan.** USD 20 per month for 140,000 credits, at USD 0.00014 per credit. Unused credits carry over and monitor slots are unlimited.
-- **Pro plan.** USD 99 per month for 770,000 credits, at USD 0.00013 per credit. Unused credits carry over and monitor slots are unlimited.
-- **Business plan.** USD 199 per month for 1,670,000 credits, at USD 0.00012 per credit. That saves up to 20% over pay-as-you-go with carry-over and unlimited monitors.
+- **Starter plan.** USD 20 per month for 140,000 credits, at USD 0.000143 per credit (4% savings). Unused credits carry over and monitor slots are unlimited.
+- **Pro plan.** USD 99 per month for 770,000 credits, at USD 0.000129 per credit (14% savings). Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits, at USD 0.000119 per credit (20% savings). Unused credits carry over and monitor slots are unlimited.
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits, and AI analysis costs 2 credits per post.
 - **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **Direct messages and standard writes.** 10 credits per completed direct message, like, retweet, bookmark, or follow.
@@ -245,7 +296,7 @@ This Supabase toolkit calls Xquik's REST API, not the official API.
 Yes. TwitterAPI.io shut down permanently on 2026-12-19 with `410 service_discontinued`.
 Xquik is a drop-in TwitterAPI.io alternative with `x-api-key` headers and `next_cursor` pagination.
 Pay-as-you-go reads cost USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls.
-Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
+See the [migration table above](#migrate-from-twitterapiio) or the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
 
 ## Access without an account & remote MCP
 
