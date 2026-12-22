@@ -4,8 +4,9 @@ title: Xquik Supabase X (Twitter) Data & API Toolkit
 type: software
 abstract: >-
   Supabase X (Twitter) toolkit & X (Twitter) data API integration for Xquik in
-  SQL & Edge Functions. Call the Twitter API and store signed Twitter webhook
-  events.
+  SQL & Edge Functions from USD 0.00015 per result. Search tweets, read posts,
+  call 190 Twitter API operations, and store signed Twitter webhook events. Not
+  affiliated with X Corp.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -15,9 +16,15 @@ license: Apache-2.0
 keywords:
   - Xquik
   - Supabase Twitter
+  - Twitter data
+  - Twitter search
+  - tweet search
+  - Twitter scraper
   - Twitter webhook
   - Twitter API SQL
   - Supabase Edge Functions
+  - pg_cron
+  - Postgres
   - X API
   - X (Twitter) data API
   - TwitterAPI.io alternative
