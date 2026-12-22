@@ -224,16 +224,16 @@ Empty searches, retries, failed calls, and filtered rows cost 0 credits.
 Both services authenticate with the `x-api-key` header and paginate with `next_cursor` and `cursor`.
 Replace retired TwitterAPI.io HTTP requests with SQL functions, foreign tables, or `createXquik()` in Edge Functions.
 
-| Retired TwitterAPI.io route | Supabase SQL or Edge Function replacement | Key parameter changes |
-| --- | --- | --- |
-| `GET /twitter/tweet/advanced_search` | `xquik.rows('searchTweets', ...)` or `xquik.search_tweets` | Rename `query` to `q`, keep `queryType` and `cursor` |
-| `GET /twitter/user/info` | `xquik.call('getUser', ...)` or `xquik.get_user` | Pass username or ID as `id` |
-| `GET /twitter/user/last_tweets` | `xquik.rows('getUserTweets', ...)` or `xquik.get_user_tweets` | Pass username or ID as `id`, keep `cursor` |
-| `GET /twitter/user/search` | `xquik.rows('searchUsers', ...)` or `xquik.search_users` | Rename `query` to `q`, keep `cursor` |
-| `GET /twitter/user/followers` | `xquik.rows('getUserFollowers', ...)` or `xquik.get_user_followers` | Pass username or ID as `id`, keep `cursor` |
-| `GET /twitter/user/check_follow_relationship` | `xquik.call('checkFollow', ...)` or `xquik.check_follow` | Rename `source_user_name` and `target_user_name` to `source` and `target` |
-| `GET /twitter/trends` | `xquik.call('getXTrends', ...)` or `xquik.get_x_trends` | Keep `woeid` and `count` |
-| `POST /oapi/tweet_filter/add_rule` and WebSocket | `xquik.call('createKeywordMonitor', ...)` and `xquik-webhook` | Rename `value` to `query`, store signed events in `public.xquik_events` |
+| Retired TwitterAPI.io route                      | Supabase SQL or Edge Function replacement                           | Key parameter changes                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GET /twitter/tweet/advanced_search`             | `xquik.rows('searchTweets', ...)` or `xquik.search_tweets`          | Rename `query` to `q`, keep `queryType` and `cursor`                                           |
+| `GET /twitter/user/info`                         | `xquik.call('getUser', ...)` or `xquik.get_user`                    | Pass username or ID as `id`                                                                    |
+| `GET /twitter/user/last_tweets`                  | `xquik.rows('getUserTweets', ...)` or `xquik.get_user_tweets`       | Pass username or ID as `id`, keep `cursor`                                                     |
+| `GET /twitter/user/search`                       | `xquik.rows('searchUsers', ...)` or `xquik.search_users`            | Rename `query` to `q`, keep `cursor`                                                           |
+| `GET /twitter/user/followers`                    | `xquik.rows('getUserFollowers', ...)` or `xquik.get_user_followers` | Pass username or ID as `id`, keep `cursor`                                                     |
+| `GET /twitter/user/check_follow_relationship`    | `xquik.call('checkFollow', ...)` or `xquik.check_follow`            | Rename `source_user_name` and `target_user_name` to `source` and `target`                      |
+| `GET /twitter/trends`                            | `xquik.call('getXTrends', ...)` or `xquik.get_x_trends`             | Keep `woeid` and `count`                                                                       |
+| `POST /oapi/tweet_filter/add_rule` and WebSocket | `xquik.call('createKeywordMonitor', ...)` and `xquik-webhook`       | Rename `value` to `query`, pass `eventTypes`, and store signed events in `public.xquik_events` |
 
 Query recent tweets and user timelines straight from Postgres instead of calling retired TwitterAPI.io URLs.
 
