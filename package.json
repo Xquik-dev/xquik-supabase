@@ -1,7 +1,7 @@
 {
   "private": true,
   "devDependencies": {
-    "deno": "2.9.6",
+    "deno": "2.9.9",
     "fallow": "3.52.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
