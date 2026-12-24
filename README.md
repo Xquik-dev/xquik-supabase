@@ -169,7 +169,7 @@ It keeps working after you turn off the legacy API keys.
 - A non-POST request gets a 405 with an `Allow` header set to `POST`.
 - A storage error gets a 503, so Xquik retries the delivery.
 
-Active 1-second monitors cost 30 credits per active monitor-hour, with stored events and signed webhooks included.
+Active monitors check every second and cost 30 credits per active monitor-hour, with stored events and signed webhooks included.
 
 Read events in order with `order by occurred_at, stream_event_id`.
 
@@ -220,7 +220,7 @@ The signature check replaces it.
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
-Empty searches, retries, failed calls, and filtered rows cost 0 credits.
+Empty searches, failed requests, and filtered rows cost 0 credits.
 Both services authenticate with the `x-api-key` header and paginate with `next_cursor` and `cursor`.
 Replace retired TwitterAPI.io HTTP requests with SQL functions, foreign tables, or `createXquik()` in Edge Functions.
 
