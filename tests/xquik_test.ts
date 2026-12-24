@@ -49,3 +49,18 @@ Deno.test("createXquik sends XQUIK_API_KEY in the x-api-key header", async () =>
   }
   assertEquals(keys, ["xq_test_key"]);
 });
+
+Deno.test("getSportsGameView checks the league and game ID before it calls the API", async () => {
+  const client = createXquik({
+    apiKey: "xq_test_key",
+    fetch: async () => await Promise.reject(new Error("The client called the API.")),
+    maxRetries: 0,
+  });
+  const inputs = ["", ".", ".."].flatMap((id) => [{ id, league: "nfl" }, { id: "401", league: id }]);
+  const errors = await Promise.all(
+    inputs.map(async (input) =>
+      await assertRejects(async () => await getSportsGameView(client, { ...input, view: "roster" }), Error)
+    ),
+  );
+  assertEquals(errors.map(({ message }) => message), inputs.map(() => "Pass a valid league and game ID."));
+});
