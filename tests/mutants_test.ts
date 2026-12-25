@@ -137,6 +137,24 @@ Deno.test("each mutant replaces exactly the text it names", () => {
   ]);
 });
 
+Deno.test("plan skips a SQL function that a later file replaces, and keeps every other function", () => {
+  const first = [
+    "create function f(a int) returns bool language sql as $$ select a = 1 $$;",
+    "create function f(a text) returns bool language sql as $$ select a = 2 $$;",
+    "create or replace function g() returns int language sql as $$ select 3 $$;",
+  ].join("\n");
+  const second = "create or replace function f(a int) returns bool language sql as $$ select a = 4 $$;";
+  const third = "create or replace function f(a int) returns bool language sql as $$ select a = 5 $$;";
+  const { mutants } = plan(new Map([["1.sql", first], ["2.sql", second], ["3.sql", third]]), []);
+  assertEquals(mutants.map(({ file, line, original }) => `${file}:${String(line)}${original}`), [
+    "1.sql:2 = ",
+    "1.sql:22",
+    "1.sql:33",
+    "3.sql:1 = ",
+    "3.sql:15",
+  ]);
+});
+
 Deno.test("plan sets aside the mutant each equivalent entry names and lists each entry that names 0 or several", () => {
   const entry: Equivalent = {
     context: "x = f(1) === 2",
