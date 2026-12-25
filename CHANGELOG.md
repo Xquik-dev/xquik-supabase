@@ -38,3 +38,4 @@
 - Fail the checks on any finding of the oxlint categories and plugins that the
   Xquik app turns on. `getSportsGameView` takes the game in 1 options object,
   and `xquik-webhook` no longer writes console logs.
+- `xquik.call`, `xquik_actions`, and `getSportsGameView` now check path IDs more strictly before sending requests. Apply the new migration to include this update. Standard IDs and usernames work as before.

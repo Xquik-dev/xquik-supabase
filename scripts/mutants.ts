@@ -26,6 +26,7 @@ const SQL_NUMBER_STEP = 1;
 const QUOTES_ONLY = 2;
 const MIN_REASON_LENGTH = 1;
 const EXACTLY_ONE = 1;
+const NEXT = 1;
 const REGEXP_SYNTAX = /[$()*+.?[\\\]^{|}]/gu;
 const WHITESPACE = /\s+/u;
 
@@ -54,6 +55,7 @@ const OPERATORS = new Map<ts.SyntaxKind, string>([
   [ts.SyntaxKind.SlashToken, "*"],
 ]);
 
+const SQL_FUNCTION = /\bcreate (?:or replace )?function (?<signature>[^)]+\))[\s\S]*?\$\$[\s\S]*?\$\$/gu;
 const SQL_FUNCTION_BODY = /\bas \$\$[\s\S]*?\$\$/gu;
 const BODY_START = "as $$".length;
 const SQL_STRING = /'(?:[^']|'')*'/gu;
@@ -171,8 +173,17 @@ function typescriptMutants(file: string, text: string): Mutant[] {
   return found;
 }
 
-function sqlMutants(file: string, text: string): Mutant[] {
-  return [...text.matchAll(SQL_FUNCTION_BODY)].flatMap((body) => {
+function withoutReplaced(text: string, later: readonly string[]): string {
+  return text.replaceAll(SQL_FUNCTION, (definition, signature: string) => {
+    if (later.some((other) => other.includes(`create or replace function ${signature}`))) {
+      return " ".repeat(definition.length);
+    }
+    return definition;
+  });
+}
+
+function sqlMutants(file: string, text: string, later: readonly string[]): Mutant[] {
+  return [...withoutReplaced(text, later).matchAll(SQL_FUNCTION_BODY)].flatMap((body) => {
     const offset = body.index + BODY_START;
     const code = body[0].slice(BODY_START, -"$$".length);
     const strings = [...code.matchAll(SQL_STRING)].map((match) => ({
@@ -191,9 +202,9 @@ function sqlMutants(file: string, text: string): Mutant[] {
   });
 }
 
-function mutantsOf(file: string, text: string): Mutant[] {
+function mutantsOf(file: string, text: string, later: readonly string[] = []): Mutant[] {
   if (file.endsWith(".sql")) {
-    return sqlMutants(file, text);
+    return sqlMutants(file, text, later);
   }
   return typescriptMutants(file, text);
 }
@@ -223,7 +234,11 @@ function staleLine(entry: Equivalent, count: number): string {
 }
 
 function plan(texts: ReadonlyMap<string, string>, entries: readonly Equivalent[]): Plan {
-  const sources = new Map([...texts].map(([file, text]) => [file, { mutants: mutantsOf(file, text), text }] as const));
+  const sources = new Map<string, Source>();
+  for (const [index, [file, text]] of [...texts].entries()) {
+    const later = [...texts.values()].slice(index + NEXT);
+    sources.set(file, { mutants: mutantsOf(file, text, later), text });
+  }
   const claims = entries.map((entry) => ({ entry, named: claimed(sources, entry) }));
   const equivalent = new Set(claims.filter(({ named }) => named.length === EXACTLY_ONE).flatMap(({ named }) => named));
   const all = [...sources.values()].flatMap((source) => source.mutants);
