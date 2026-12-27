@@ -169,7 +169,9 @@ It keeps working after you turn off the legacy API keys.
 - A non-POST request gets a 405 with an `Allow` header set to `POST`.
 - A storage error gets a 503, so Xquik retries the delivery.
 
-Account and keyword monitors check every second, and post monitors check every 2 to 4 seconds.
+Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours.
+They check quieter accounts about every 10 seconds.
+Post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks.
 Each active monitor costs 30 credits per active monitor-hour, with stored events and signed webhooks included.
 
 Read events in order with `order by occurred_at, stream_event_id`.
