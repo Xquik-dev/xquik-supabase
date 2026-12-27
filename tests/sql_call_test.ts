@@ -75,6 +75,9 @@ const callSteps: readonly SqlStep[] = [
           await failure(async () => await sql`select xquik.call('getAccount', '[]')`),
           await failure(async () => await sql`select xquik.call('getUser', '{}')`),
           await failure(async () => await sql`select xquik.call('getUser', '{"id": null}')`),
+          await failure(async () => await sql`select xquik.call('getUser', '{"id": ""}')`),
+          await failure(async () => await sql`select xquik.call('getUser', '{"id": "."}')`),
+          await failure(async () => await sql`select xquik.call('getUser', '{"id": ".."}')`),
         ],
         [
           {
@@ -84,6 +87,9 @@ const callSteps: readonly SqlStep[] = [
           { message: "Pass the parameters of getAccount as a JSON object" },
           { message: "Xquik operation getUser needs the id parameter" },
           { message: "Xquik operation getUser needs the id parameter" },
+          { message: "Xquik operation getUser needs a valid id parameter" },
+          { message: "Xquik operation getUser needs a valid id parameter" },
+          { message: "Xquik operation getUser needs a valid id parameter" },
         ],
       );
     },

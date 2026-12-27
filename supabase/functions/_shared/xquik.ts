@@ -9,6 +9,14 @@ function createXquik(options: ClientOptions = {}): XTwitterScraper {
 
 type SportsGameView = "roster" | "player-props" | "posts";
 
+function pathId(value: string): string {
+  const id = encodeURIComponent(value);
+  if (/^\.{0,2}$/u.test(id)) {
+    throw new Error("Pass a valid league and game ID.");
+  }
+  return id;
+}
+
 async function getSportsGameView(
   client: XTwitterScraper,
   { id, league, query = {}, view }: {
@@ -19,7 +27,7 @@ async function getSportsGameView(
   },
 ): Promise<Record<string, unknown>> {
   return await client.get<Record<string, unknown>>(
-    `/x/sports/${encodeURIComponent(league)}/games/${encodeURIComponent(id)}/${view}`,
+    `/x/sports/${pathId(league)}/games/${pathId(id)}/${view}`,
     { query },
   );
 }
