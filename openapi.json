@@ -280,6 +280,7 @@
                         "activeHourlyBurn",
                         "creditsPerActiveMonitorDay",
                         "creditsPerActiveMonitorHour",
+                        "creditsPerMonitorHour",
                         "eventsIncluded",
                         "instantCheckIntervalSeconds",
                         "unlimitedSlots"
@@ -305,15 +306,55 @@
                         },
                         "creditsPerActiveMonitorDay": {
                           "type": "string",
-                          "enum": ["1440"],
+                          "minLength": 1,
+                          "maxLength": 11,
+                          "pattern": "^(0|[1-9][0-9]*)$",
+                          "not": { "type": "string", "pattern": "\\s" },
                           "description": "Highest daily credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.",
                           "example": "1440"
                         },
                         "creditsPerActiveMonitorHour": {
                           "type": "string",
-                          "enum": ["60"],
+                          "minLength": 1,
+                          "maxLength": 11,
+                          "pattern": "^(0|[1-9][0-9]*)$",
+                          "not": { "type": "string", "pattern": "\\s" },
                           "description": "Highest hourly credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.",
                           "example": "60"
+                        },
+                        "creditsPerMonitorHour": {
+                          "type": "object",
+                          "description": "Hourly credits charged for 1 active monitor of each kind. It is a monitor's only charge.",
+                          "required": ["account", "keyword", "post"],
+                          "properties": {
+                            "account": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active account monitor.",
+                              "example": "40"
+                            },
+                            "keyword": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active keyword monitor.",
+                              "example": "60"
+                            },
+                            "post": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active post monitor.",
+                              "example": "40"
+                            }
+                          }
                         },
                         "eventsIncluded": {
                           "type": "boolean",
@@ -415,6 +456,11 @@
                     "activeHourlyBurn": "140",
                     "creditsPerActiveMonitorDay": "1440",
                     "creditsPerActiveMonitorHour": "60",
+                    "creditsPerMonitorHour": {
+                      "account": "40",
+                      "keyword": "60",
+                      "post": "40"
+                    },
                     "eventsIncluded": true,
                     "instantCheckIntervalSeconds": 1,
                     "unlimitedSlots": true
