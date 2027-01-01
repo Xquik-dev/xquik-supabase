@@ -172,7 +172,8 @@ It keeps working after you turn off the legacy API keys.
 Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours.
 They check quieter accounts about every 10 seconds.
 Post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks.
-Each active account or post monitor costs 40 credits per active monitor-hour, and each active keyword monitor costs 60 credits per active monitor-hour, with stored events and signed webhooks included.
+Each active account or post monitor costs 40 credits per active monitor-hour, and each active keyword monitor costs 60 credits per active monitor-hour.
+Both rates include stored events and signed webhooks.
 
 Read events in order with `order by occurred_at, stream_event_id`.
 
