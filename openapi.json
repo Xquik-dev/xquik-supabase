@@ -41,7 +41,7 @@
     { "name": "Jobs", "description": "Public X job listings, search and details" },
     { "name": "Lists", "description": "X List search, details, followers, members, and tweets" },
     { "name": "Media", "description": "Media upload and download" },
-    { "name": "Monitors", "description": "X account monitoring with 1-second checks" },
+    { "name": "Monitors", "description": "X account, keyword, and post monitoring" },
     { "name": "Spaces", "description": "X Space details, host, and speakers" },
     {
       "name": "Sports",
@@ -364,7 +364,7 @@
                         "instantCheckIntervalSeconds": {
                           "type": "integer",
                           "minimum": 1,
-                          "description": "Active monitors check every 1 second.",
+                          "description": "Target minimum check interval in seconds for active account monitors.",
                           "example": 1,
                           "format": "int64",
                           "maximum": 9007199254740991
@@ -1715,7 +1715,7 @@
       },
       "post": {
         "operationId": "createMonitor",
-        "description": "Creates an account monitor, with no count limit. Active account monitors check every second for 40 credits an hour, events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour.",
+        "description": "Creates an account monitor, with no count limit. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, and cost 40 credits an hour, events and webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour.",
         "tags": ["Monitors"],
         "security": [{ "apiKey": [] }, { "oauthBearer": [] }],
         "requestBody": {
