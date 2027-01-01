@@ -16862,7 +16862,7 @@
         }
       },
       "RateLimitExceeded": {
-        "description": "Too many requests right now. Each user gets 500 reads a second. Each minute allows 120 writes & 60 deletes. `x_api_rate_limited` means X limits this read for now. Neither answer costs anything. Wait for the seconds in `Retry-After`, then retry.\n",
+        "description": "Too many requests right now. Each user gets 500 reads a second. Each minute allows 6,000 changes, including connected X write actions. `x_api_rate_limited` means X limits this read for now. Neither answer costs anything. Wait for the seconds in `Retry-After`, then retry.\n",
         "headers": {
           "RateLimit": { "$ref": "#/components/headers/RateLimit" },
           "RateLimit-Policy": { "$ref": "#/components/headers/RateLimitPolicy" },
