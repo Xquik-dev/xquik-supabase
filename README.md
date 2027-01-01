@@ -276,7 +276,7 @@ No monthly subscription is required, and no free tier exists on Xquik or marketp
 - **Pay-as-you-go.** USD 0.00015 per credit, or USD 0.15 per 1,000 results. The minimum top-up is USD 10 for 66,666 credits, and credits never expire.
 - **Starter plan.** USD 20 per month for 140,000 credits, at USD 0.000143 per credit (4% savings). Unused credits carry over and monitor slots are unlimited.
 - **Pro plan.** USD 99 per month for 770,000 credits, at USD 0.000129 per credit (14% savings). Unused credits carry over and monitor slots are unlimited.
-- **Business plan.** USD 199 per month for 1,670,000 credits, at USD 0.000119 per credit (20% savings). Unused credits carry over and monitor slots are unlimited.
+- **Business plan.** USD 199 per month for 1,670,000 credits, at USD 0.00012 per credit (20% savings). Unused credits carry over and monitor slots are unlimited.
 - **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits, and AI analysis costs 2 credits per post.
 - **Posts and replies.** 30 credits per text post or reply, plus 2 credits per started MB of attached media.
 - **Direct messages and standard writes.** 10 credits per completed direct message, like, retweet, bookmark, or follow.
@@ -298,7 +298,7 @@ This Supabase toolkit calls Xquik's REST API, not the official API.
 ### Can I migrate from TwitterAPI.io?
 
 Yes. TwitterAPI.io shut down permanently on 2026-12-19 with `410 service_discontinued`.
-Xquik is a drop-in TwitterAPI.io alternative with `x-api-key` headers and `next_cursor` pagination.
+Xquik is a TwitterAPI.io alternative with `x-api-key` headers and `next_cursor` pagination.
 Pay-as-you-go reads cost USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls.
 See the [migration table above](#migrate-from-twitterapiio) or the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io).
 
@@ -399,7 +399,7 @@ It also proves that every event type gets a receiver result.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - The [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X (Twitter) API & scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
 
 Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
