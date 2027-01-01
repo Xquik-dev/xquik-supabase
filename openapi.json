@@ -280,6 +280,7 @@
                         "activeHourlyBurn",
                         "creditsPerActiveMonitorDay",
                         "creditsPerActiveMonitorHour",
+                        "creditsPerMonitorHour",
                         "eventsIncluded",
                         "instantCheckIntervalSeconds",
                         "unlimitedSlots"
@@ -292,7 +293,7 @@
                           "pattern": "^(0|[1-9][0-9]*)$",
                           "not": { "type": "string", "pattern": "\\s" },
                           "description": "Daily credits for active monitors.",
-                          "example": "2160"
+                          "example": "3360"
                         },
                         "activeHourlyBurn": {
                           "type": "string",
@@ -301,19 +302,59 @@
                           "pattern": "^(0|[1-9][0-9]*)$",
                           "not": { "type": "string", "pattern": "\\s" },
                           "description": "Credits charged each hour for active monitors.",
-                          "example": "90"
+                          "example": "140"
                         },
                         "creditsPerActiveMonitorDay": {
                           "type": "string",
-                          "enum": ["720"],
-                          "description": "Daily credits charged for 1 active monitor.",
-                          "example": "720"
+                          "minLength": 1,
+                          "maxLength": 11,
+                          "pattern": "^(0|[1-9][0-9]*)$",
+                          "not": { "type": "string", "pattern": "\\s" },
+                          "description": "Highest daily credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.",
+                          "example": "1440"
                         },
                         "creditsPerActiveMonitorHour": {
                           "type": "string",
-                          "enum": ["30"],
-                          "description": "Hourly credits charged for 1 active monitor. It is a monitor's only charge.",
-                          "example": "30"
+                          "minLength": 1,
+                          "maxLength": 11,
+                          "pattern": "^(0|[1-9][0-9]*)$",
+                          "not": { "type": "string", "pattern": "\\s" },
+                          "description": "Highest hourly credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.",
+                          "example": "60"
+                        },
+                        "creditsPerMonitorHour": {
+                          "type": "object",
+                          "description": "Hourly credits charged for 1 active monitor of each kind. It is a monitor's only charge.",
+                          "required": ["account", "keyword", "post"],
+                          "properties": {
+                            "account": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active account monitor.",
+                              "example": "40"
+                            },
+                            "keyword": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active keyword monitor.",
+                              "example": "60"
+                            },
+                            "post": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 11,
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "not": { "type": "string", "pattern": "\\s" },
+                              "description": "Hourly credits charged for 1 active post monitor.",
+                              "example": "40"
+                            }
+                          }
                         },
                         "eventsIncluded": {
                           "type": "boolean",
@@ -411,10 +452,15 @@
                   "monitorsUsed": 3,
                   "monitorsAllowed": 9007199254740991,
                   "monitorBilling": {
-                    "activeDailyEstimate": "2160",
-                    "activeHourlyBurn": "90",
-                    "creditsPerActiveMonitorDay": "720",
-                    "creditsPerActiveMonitorHour": "30",
+                    "activeDailyEstimate": "3360",
+                    "activeHourlyBurn": "140",
+                    "creditsPerActiveMonitorDay": "1440",
+                    "creditsPerActiveMonitorHour": "60",
+                    "creditsPerMonitorHour": {
+                      "account": "40",
+                      "keyword": "60",
+                      "post": "40"
+                    },
                     "eventsIncluded": true,
                     "instantCheckIntervalSeconds": 1,
                     "unlimitedSlots": true
@@ -1669,7 +1715,7 @@
       },
       "post": {
         "operationId": "createMonitor",
-        "description": "Creates an account monitor, with no count limit. Active monitors check every second for 30 credits an hour, events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour.",
+        "description": "Creates an account monitor, with no count limit. Active account monitors check every second for 40 credits an hour, events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour.",
         "tags": ["Monitors"],
         "security": [{ "apiKey": [] }, { "oauthBearer": [] }],
         "requestBody": {
@@ -1812,7 +1858,7 @@
       },
       "post": {
         "operationId": "createKeywordMonitor",
-        "description": "Creates a keyword monitor, with no count limit. Active monitors check every second for 30 credits an hour, events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour.",
+        "description": "Creates a keyword monitor, with no count limit. Active keyword monitors cost 60 credits an hour, events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the 60 credits of the first hour.",
         "tags": ["Monitors"],
         "security": [{ "apiKey": [] }, { "oauthBearer": [] }],
         "requestBody": {
@@ -2042,7 +2088,7 @@
       },
       "post": {
         "operationId": "createPostMonitor",
-        "description": "Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6 metrics, for 30 credits an hour with events & webhook deliveries included. That hourly price is a monitor's only charge. Creation needs the credits of the first hour & reads the post once.",
+        "description": "Creates a monitor for 1 X post. Tracks replies, quotes, edits, deletion & 6 metrics. Costs 40 credits an hour, including events & webhooks. That hourly price is a monitor's only charge. Creation needs the 40 credits of the first hour & reads the post once.",
         "tags": ["Monitors"],
         "security": [{ "apiKey": [] }, { "oauthBearer": [] }],
         "requestBody": {
