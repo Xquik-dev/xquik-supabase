@@ -8,7 +8,8 @@ This Supabase toolkit calls the Xquik X (Twitter) API.
 Use this Supabase toolkit to search tweets, read posts & query X (Twitter) data from SQL.
 Edge Functions call the X (Twitter) data API and store signed webhook events.
 Pay-as-you-go reads cost USD 0.00015 per unique, delivered, filter-matching result.
-Public reads and search run on Xquik's own infrastructure without an X account or X developer account.
+Public reads need no X developer account and no connected X account.
+Posting and other writes need a connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -253,8 +254,7 @@ where id = 'NASA'
 limit 20;
 ```
 
-Public reads and search run on Xquik's own infrastructure without an X account or login cookies.
-Connected X accounts serve only posting and write actions.
+Public reads need no login cookies.
 Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## Rate limits
@@ -287,8 +287,8 @@ See full rates in the [billing guide](https://docs.xquik.com/guides/billing) or 
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads and search run on Xquik's own infrastructure with 1 Xquik API key.
-Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, retweets, bookmarks, follows, and direct messages.
+No. Public reads need only an Xquik API key.
+Posting and other writes need a connected X account.
 
 ### Is this the official X (Twitter) API?
 
