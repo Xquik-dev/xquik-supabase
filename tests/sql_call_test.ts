@@ -1,6 +1,6 @@
 import { assertEquals, assertMatch } from "@std/assert";
-import { headerValue, http, inSequence, key, xquik } from "@/tests/postgres.ts";
-import type { Reply, Row, Sql, SqlStep } from "@/tests/postgres.ts";
+import { headerValue, http, httpCalls, inSequence, key, xquik } from "@/tests/postgres.ts";
+import type { Reply, Sql, SqlStep } from "@/tests/postgres.ts";
 
 const ONE = 1;
 const TWO = 2;
@@ -8,13 +8,6 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 async function reply(sql: Sql, [status, type, content]: Reply): Promise<void> {
   await sql`insert into extensions.http_replies (status, content_type, content) values (${status}, ${type}, ${content})`;
-}
-
-async function httpCalls(sql: Sql): Promise<Row[]> {
-  return await sql`select (c.request).method, (c.request).uri as url,
-      (select jsonb_object_agg(h.field, h.value) from unnest((c.request).headers) h) as headers,
-      (c.request).content_type as type, (c.request).content::jsonb as body, c.curlopts
-    from extensions.http_calls c order by c.id`;
 }
 
 const callSteps: readonly SqlStep[] = [

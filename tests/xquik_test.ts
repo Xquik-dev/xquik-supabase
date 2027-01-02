@@ -179,3 +179,29 @@ Deno.test("createXquik sends one Idempotency-Key per write, reuses it on retry, 
     assertWriteKeys(keys);
   });
 });
+
+Deno.test("createXquik honors a caller Idempotency-Key across retries and stops on conflict", async () => {
+  await withStandInServer({ failFirstWrite: true }, async (baseURL, { created, keys }) => {
+    const client = createXquik({ apiKey: "xq_test_key", baseURL });
+    const first = await client.post<Record<string, unknown>>("/x/tweets", {
+      body: { text: "Exact post" },
+      idempotencyKey: "caller-key-1",
+    });
+    const replay = await client.post<Record<string, unknown>>("/x/tweets", {
+      body: { text: "Exact post" },
+      headers: { "Idempotency-Key": "caller-key-1" },
+    });
+    await assertRejects(async () =>
+      await client.post<Record<string, unknown>>("/x/tweets", {
+        body: { text: "Changed post" },
+        idempotencyKey: "caller-key-1",
+      })
+    );
+    assertEquals([first, replay, created.length, keys], [
+      { body: '{"text":"Exact post"}', id: "1", idempotent: true },
+      { body: '{"text":"Exact post"}', id: "1", idempotent: true },
+      ONE,
+      ["caller-key-1", "caller-key-1", "caller-key-1", "caller-key-1"],
+    ]);
+  });
+});

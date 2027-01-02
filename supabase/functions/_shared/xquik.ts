@@ -3,8 +3,17 @@ import parseJson from "./json.ts";
 import { XTwitterScraper } from "x-twitter-scraper";
 import { z } from "zod";
 
+class XquikClient extends XTwitterScraper {
+  protected override idempotencyHeader = "Idempotency-Key";
+  readonly #crypto = crypto;
+
+  protected override defaultIdempotencyKey(): string {
+    return this.#crypto.randomUUID();
+  }
+}
+
 function createXquik(options: ClientOptions = {}): XTwitterScraper {
-  return new XTwitterScraper({ apiKey: Deno.env.get("XQUIK_API_KEY") ?? null, ...options });
+  return new XquikClient({ apiKey: Deno.env.get("XQUIK_API_KEY") ?? null, ...options });
 }
 
 type SportsGameView = "roster" | "player-props" | "posts";

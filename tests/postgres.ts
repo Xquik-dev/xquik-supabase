@@ -101,12 +101,15 @@ function database(client: Client): Database {
 const headerMap = z.record(z.string(), z.string());
 
 function headerValue(headers: unknown, name: string): string {
-  const parsed = headerMap.safeParse(headers);
-  if (!parsed.success) {
-    return "";
-  }
-  return parsed.data[name] ?? "";
+  return headerMap.parse(headers)[name] ?? "";
 }
 
-export { database, headerValue, http, inSequence, key, tagged, xquik };
+async function httpCalls(sql: Sql): Promise<Row[]> {
+  return await sql`select (c.request).method, (c.request).uri as url,
+      (select jsonb_object_agg(h.field, h.value) from unnest((c.request).headers) h) as headers,
+      (c.request).content_type as type, (c.request).content::jsonb as body, c.curlopts
+    from extensions.http_calls c order by c.id`;
+}
+
+export { database, headerValue, http, httpCalls, inSequence, key, tagged, xquik };
 export type { Database, Reply, Row, Sql, SqlStep };

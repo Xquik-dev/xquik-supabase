@@ -1,92 +1,63 @@
+interface TableShape<Row, Insert> {
+  Row: Row;
+  ComputedFields: never;
+  Insert: Insert;
+  Update: Partial<Insert>;
+  Relationships: [];
+}
+
 type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 interface Database {
   "public": {
     Tables: {
-      "xquik_actions": {
-        Row: {
-          "created_at": string;
-          "finished_at": string | null;
-          "http_status": number | null;
-          "id": number;
-          "operation_id": string;
-          "params": NonNullable<Json>;
-          "request_id": number | null;
-          "response": Json | null;
-          "status": string;
-        };
-        ComputedFields: never;
-        Insert: {
-          "created_at"?: string;
-          "finished_at"?: string | null;
-          "http_status"?: number | null;
-          "id"?: never;
-          "operation_id": string;
-          "params"?: NonNullable<Json>;
-          "request_id"?: number | null;
-          "response"?: Json | null;
-          "status"?: string;
-        };
-        Update: {
-          "created_at"?: string;
-          "finished_at"?: string | null;
-          "http_status"?: number | null;
-          "id"?: never;
-          "operation_id"?: string;
-          "params"?: NonNullable<Json>;
-          "request_id"?: number | null;
-          "response"?: Json | null;
-          "status"?: string;
-        };
-        Relationships: [];
-      };
-      "xquik_events": {
-        Row: {
-          "delivery_id": string | null;
-          "event_type": string;
-          "monitor_id": string | null;
-          "occurred_at": string;
-          "payload": NonNullable<Json>;
-          "received_at": string;
-          "stream_event_id": string;
-        };
-        ComputedFields: never;
-        Insert: {
-          "delivery_id"?: string | null;
-          "event_type": string;
-          "monitor_id"?: string | null;
-          "occurred_at": string;
-          "payload": NonNullable<Json>;
-          "received_at"?: string;
-          "stream_event_id": string;
-        };
-        Update: {
-          "delivery_id"?: string | null;
-          "event_type"?: string;
-          "monitor_id"?: string | null;
-          "occurred_at"?: string;
-          "payload"?: NonNullable<Json>;
-          "received_at"?: string;
-          "stream_event_id"?: string;
-        };
-        Relationships: [];
-      };
-      "xquik_webhook_nonces": {
-        Row: {
-          "nonce": string;
-          "seen_at": string;
-        };
-        ComputedFields: never;
-        Insert: {
-          "nonce": string;
-          "seen_at"?: string;
-        };
-        Update: {
-          "nonce"?: string;
-          "seen_at"?: string;
-        };
-        Relationships: [];
-      };
+      "xquik_actions": TableShape<{
+        "created_at": string;
+        "finished_at": string | null;
+        "http_status": number | null;
+        "id": number;
+        "idempotency_key": string | null;
+        "operation_id": string;
+        "params": NonNullable<Json>;
+        "request_id": number | null;
+        "response": Json | null;
+        "status": string;
+      }, {
+        "created_at"?: string;
+        "finished_at"?: string | null;
+        "http_status"?: number | null;
+        "id"?: never;
+        "idempotency_key"?: string | null;
+        "operation_id": string;
+        "params"?: NonNullable<Json>;
+        "request_id"?: number | null;
+        "response"?: Json | null;
+        "status"?: string;
+      }>;
+      "xquik_events": TableShape<{
+        "delivery_id": string | null;
+        "event_type": string;
+        "monitor_id": string | null;
+        "occurred_at": string;
+        "payload": NonNullable<Json>;
+        "received_at": string;
+        "stream_event_id": string;
+      }, {
+        "delivery_id"?: string | null;
+        "event_type": string;
+        "monitor_id"?: string | null;
+        "occurred_at": string;
+        "payload": NonNullable<Json>;
+        "received_at"?: string;
+        "stream_event_id": string;
+      }>;
+      "xquik_webhook_nonces": TableShape<{
+        "nonce": string;
+        "seen_at": string;
+      }, {
+        "nonce": string;
+        "seen_at"?: string;
+      }>;
     };
     Views: Record<symbol, never>;
     Functions: Record<symbol, never>;
