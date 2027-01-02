@@ -8,7 +8,7 @@ This Supabase toolkit calls the Xquik X (Twitter) API.
 Use this Supabase toolkit to search tweets, read posts & query X (Twitter) data from SQL.
 Edge Functions call the X (Twitter) data API and store signed webhook events.
 Pay-as-you-go reads cost USD 0.00015 per unique, delivered, filter-matching result.
-Public reads need no X developer account and no connected X account.
+Reads need no X developer account and no connected X account.
 Posting and other writes need a connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -70,7 +70,7 @@ Checked on 2026-12-28. See each number with its date & source on [xquik.com/en/b
 
 ## Call more operations
 
-The toolkit exposes 190 public X (Twitter) API operations in `xquik.operations`.
+The toolkit exposes 190 X (Twitter) API operations in `xquik.operations`.
 Path parameters such as `id` go into the URL.
 Other parameters go into the query string for GET & DELETE.
 They go into the JSON body for other methods.
@@ -105,7 +105,7 @@ A function that imports `_shared/xquik.ts` lists `x-twitter-scraper` and `zod` i
 
 ## Query X (Twitter) data as foreign tables
 
-Each public JSON read is a foreign table in the `xquik` schema.
+Each JSON read is a foreign table in the `xquik` schema.
 Its name is the operation id in snake case.
 
 ```sql
@@ -263,7 +263,7 @@ where id = 'NASA'
 limit 20;
 ```
 
-Public reads need no login cookies.
+Reads need no login cookies.
 Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## Rate limits
@@ -285,7 +285,7 @@ No monthly subscription is required, and no free tier exists on Xquik or marketp
 - **Starter plan.** USD 20 per month for 140,000 credits, at USD 0.000143 per credit (4% savings). Unused credits carry over and monitor slots are unlimited.
 - **Pro plan.** USD 99 per month for 770,000 credits, at USD 0.000129 per credit (14% savings). Unused credits carry over and monitor slots are unlimited.
 - **Business plan.** USD 199 per month for 1,670,000 credits, at USD 0.00012 per credit (20% savings). Unused credits carry over and monitor slots are unlimited.
-- **Public reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits, and AI analysis costs 2 credits per post.
+- **Reads.** 1 credit per delivered tweet, profile, reply, follower, or trends list. X Articles cost 5 credits, and AI analysis costs 2 credits per post.
 - **Posts and replies.** 30 credits per text post or reply, with or without a URL, plus 2 credits per started MB of attached media.
 - **Direct messages and standard writes.** 10 credits per completed direct message, like, retweet, bookmark, or follow. A write can require up to 2 fresh X sign-ins at 10 credits each. Xquik refunds a failed sign-in. A completed sign-in stays charged in `billing.signInCredits` even if X refuses the write.
 - **Active monitors.** 40 credits per active monitor-hour for account and post monitors, and 60 credits per active monitor-hour for keyword monitors. Stored events and signed webhooks are included.
@@ -295,7 +295,7 @@ See full rates in the [billing guide](https://docs.xquik.com/guides/billing) or 
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key.
+No. Reads need only an Xquik API key.
 Posting and other writes need a connected X account.
 
 ### Is this the official X (Twitter) API?

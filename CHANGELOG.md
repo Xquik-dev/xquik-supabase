@@ -17,7 +17,7 @@
 - Type the webhook client with `supabase gen types`, and give `xquik-webhook`
   its own `deno.json`.
 - Fail the checks on any Supabase advisor finding.
-- Add foreign tables in the `xquik` schema for public reads, through the
+- Add foreign tables in the `xquik` schema for X reads, through the
   Supabase Wrappers OpenAPI FDW.
 - Fail the checks on a secret anywhere in the git history or a broken Markdown
   link. Fail them on prose that breaks the `.vale` styles, a complex function or
