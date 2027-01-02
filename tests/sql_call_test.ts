@@ -1,9 +1,10 @@
-import { http, inSequence, key, xquik } from "@/tests/postgres.ts";
+import { assertEquals, assertMatch } from "@std/assert";
+import { headerValue, http, inSequence, key, xquik } from "@/tests/postgres.ts";
 import type { Reply, Row, Sql, SqlStep } from "@/tests/postgres.ts";
-import { assertEquals } from "@std/assert";
 
 const ONE = 1;
 const TWO = 2;
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 
 async function reply(sql: Sql, [status, type, content]: Reply): Promise<void> {
   await sql`insert into extensions.http_replies (status, content_type, content) values (${status}, ${type}, ${content})`;
@@ -22,10 +23,13 @@ const callSteps: readonly SqlStep[] = [
     run: async ({ sql }): Promise<void> => {
       await reply(sql, [http.created, "application/json", '{"id": "1"}']);
       assertEquals(await sql`select xquik.call('createTweet', '{"text": "hi"}') as answer`, [{ answer: { id: "1" } }]);
+      const [call] = await httpCalls(sql);
+      const idemKey = headerValue(call?.["headers"], "Idempotency-Key");
+      assertMatch(idemKey, UUID_V4);
       assertEquals(await httpCalls(sql), [{
         body: { text: "hi" },
         curlopts: { CURLOPT_TIMEOUT_MS: "30000" },
-        headers: key,
+        headers: { ...key, "Idempotency-Key": idemKey },
         method: "POST",
         type: "application/json",
         url: `${xquik}/api/v1/x/tweets`,

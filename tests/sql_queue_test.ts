@@ -1,6 +1,48 @@
-import { http, inSequence, key, xquik } from "@/tests/postgres.ts";
-import type { Reply, SqlStep } from "@/tests/postgres.ts";
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertMatch } from "@std/assert";
+import { headerValue, http, inSequence, key, xquik } from "@/tests/postgres.ts";
+import type { Reply, Row, SqlStep } from "@/tests/postgres.ts";
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+const SECOND = 1;
+const THIRD = 2;
+
+function expectQueueRows(rows: readonly Row[]): void {
+  const headers = { ...key, "Content-Type": "application/json" };
+  const sent = { headers, status: "sent", timeout: 30_000 };
+  const tweetKey = headerValue(rows[SECOND]?.["headers"], "Idempotency-Key");
+  const cancelKey = headerValue(rows[THIRD]?.["headers"], "Idempotency-Key");
+  assertMatch(tweetKey, UUID_V4);
+  assertMatch(cancelKey, UUID_V4);
+  assertEquals(rows, [
+    {
+      ...sent,
+      body: null,
+      method: "GET",
+      operation: "getUser",
+      params: { id: "NASA", probe: "x y" },
+      url: `${xquik}/api/v1/x/users/NASA?probe=x+y`,
+    },
+    {
+      ...sent,
+      body: { text: "hi" },
+      headers: { ...headers, "Idempotency-Key": tweetKey },
+      method: "POST",
+      operation: "createTweet",
+      params: { text: "hi" },
+      url: `${xquik}/api/v1/x/tweets`,
+    },
+    {
+      ...sent,
+      body: null,
+      headers: { ...headers, "Idempotency-Key": cancelKey },
+      method: "DELETE",
+      operation: "cancelExtraction",
+      params: { id: "7" },
+      url: `${xquik}/api/v1/extractions/7`,
+    },
+    { ...sent, body: null, method: "GET", operation: "getAccount", params: {}, url: `${xquik}/api/v1/account` },
+  ]);
+}
 
 const ANSWERED: readonly Reply[] = [
   [http.ok, "application/json", '{"ok": true}'],
@@ -18,40 +60,10 @@ const queueSteps: readonly SqlStep[] = [
       await sql`select xquik.enqueue('createTweet', '{"text": "hi"}')`;
       await sql`select xquik.enqueue('cancelExtraction', '{"id": "7"}')`;
       await sql`select xquik.enqueue('getAccount')`;
-      const headers = { ...key, "Content-Type": "application/json" };
-      const sent = { headers, status: "sent", timeout: 30_000 };
-      assertEquals(
-        await sql`select a.operation_id as operation, a.params, a.status, q.method, q.url, q.headers, q.body,
+      const rows = await sql`select a.operation_id as operation, a.params, a.status, q.method, q.url, q.headers, q.body,
           q.timeout_milliseconds::integer as timeout
-        from public.xquik_actions a join net.http_request_queue q on q.id = a.request_id order by a.id`,
-        [
-          {
-            ...sent,
-            body: null,
-            method: "GET",
-            operation: "getUser",
-            params: { id: "NASA", probe: "x y" },
-            url: `${xquik}/api/v1/x/users/NASA?probe=x+y`,
-          },
-          {
-            ...sent,
-            body: { text: "hi" },
-            method: "POST",
-            operation: "createTweet",
-            params: { text: "hi" },
-            url: `${xquik}/api/v1/x/tweets`,
-          },
-          {
-            ...sent,
-            body: null,
-            method: "DELETE",
-            operation: "cancelExtraction",
-            params: { id: "7" },
-            url: `${xquik}/api/v1/extractions/7`,
-          },
-          { ...sent, body: null, method: "GET", operation: "getAccount", params: {}, url: `${xquik}/api/v1/account` },
-        ],
-      );
+        from public.xquik_actions a join net.http_request_queue q on q.id = a.request_id order by a.id`;
+      expectQueueRows(rows);
     },
   },
   {

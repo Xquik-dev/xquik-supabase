@@ -1,6 +1,7 @@
 import { assertRejects } from "@std/assert";
 import type { Client } from "pg";
 import { DatabaseError } from "pg";
+import { z } from "zod";
 
 type Row = Record<string, unknown>;
 type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<Row[]>;
@@ -97,5 +98,15 @@ function database(client: Client): Database {
   };
 }
 
-export { database, http, inSequence, key, tagged, xquik };
+const headerMap = z.record(z.string(), z.string());
+
+function headerValue(headers: unknown, name: string): string {
+  const parsed = headerMap.safeParse(headers);
+  if (!parsed.success) {
+    return "";
+  }
+  return parsed.data[name] ?? "";
+}
+
+export { database, headerValue, http, inSequence, key, tagged, xquik };
 export type { Database, Reply, Row, Sql, SqlStep };
