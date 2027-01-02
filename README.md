@@ -268,9 +268,8 @@ Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twi
 
 ## Rate limits
 
-Read endpoints allow 500 requests per second per account.
-Change endpoints allow 6,000 requests per minute per account, including connected X write actions.
-Every authenticated response sends `RateLimit-Policy` and `RateLimit` headers.
+Read endpoints allow 500 requests per second per account across all keys.
+Authenticated read responses send `RateLimit-Policy` and `RateLimit` headers.
 Requests over the limit return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
 See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to handle Twitter rate limit exceeded errors.
 
