@@ -79,6 +79,10 @@ Run `select * from xquik.operations` to list every operation id.
 Only the service role runs these functions.
 Call them from SQL, cron jobs, triggers or a server with that role's key.
 
+Every write operation sends an `Idempotency-Key` header automatically.
+`xquik.call` generates 1 UUID v4 key per write and reuses it across transient retries, up to 2 retries.
+Pass your own key as a 3rd argument when you retry across calls.
+
 ## Call Xquik from a Supabase edge function
 
 `createXquik()` reads `XQUIK_API_KEY` & returns the typed client.
@@ -95,6 +99,8 @@ Deno.serve(async () => {
 ```
 
 The client types every method & parameter.
+The client sends a UUID v4 `Idempotency-Key` header on every non-GET request and reuses it on retries.
+Pass `idempotencyKey` in the request options or `Idempotency-Key` in headers to supply your own key.
 A function that imports `_shared/xquik.ts` lists `x-twitter-scraper` and `zod` in its own `deno.json`.
 
 ## Query X (Twitter) data as foreign tables
@@ -154,6 +160,9 @@ limit 1;
 `status` moves from `sent` to `succeeded` or `failed`.
 `pg_net` sends only `GET`, `POST` & `DELETE`.
 Run PATCH & PUT operations with `xquik.call`.
+Each write action stores its `Idempotency-Key` in `public.xquik_actions.idempotency_key`.
+Pass your own key as a 3rd argument to `xquik.enqueue`, or insert it into `idempotency_key`.
+Call `select xquik.retry(id)` on a failed action to resend it with the same `Idempotency-Key`.
 
 ## Receive X (Twitter) webhook events
 

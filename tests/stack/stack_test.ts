@@ -1,4 +1,5 @@
 import { assert, assertArrayIncludes, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertExpectedKey, DB_URL, FUNCTIONS_URL, HOST_FROM_DOCKER, settled } from "@/tests/stack/helpers_test.ts";
 import { Client, DatabaseError } from "pg";
 import { http, inSequence, tagged } from "@/tests/postgres.ts";
 import { post, randomNonce, sampleEvent, sign, TEST_ALERT } from "@/tests/delivery.ts";
@@ -9,20 +10,11 @@ import { z } from "zod";
 const REGISTRY_OPERATIONS = 190;
 const NON_EMPTY = 1;
 const ATTEMPTS = 50;
-const ONE_ATTEMPT = 1;
-const POLL_MS = 200;
 const PLACEHOLDER = /\{(?<name>[^}]+)\}/gu;
-const ENV_LINE = /^(?<name>[A-Z_]+)="(?<value>.*)"$/gmu;
 const PROBE = { probe: "x y" };
 const QUERY = { body: null, query: PROBE };
 const BODY = { body: PROBE, query: {} };
 const PAYLOADS: Record<string, object> = { DELETE: QUERY, GET: QUERY, PATCH: BODY, POST: BODY, PUT: BODY };
-const { stdout } = await new Deno.Command("supabase", { args: ["status", "-o", "env"], stderr: "null" }).output();
-const status = new TextDecoder().decode(stdout);
-const env = new Map([...status.matchAll(ENV_LINE)].map((match) => [match.groups?.["name"], match.groups?.["value"]]));
-const DB_URL = z.string().parse(env.get("DB_URL"));
-const FUNCTIONS_URL = z.string().parse(env.get("FUNCTIONS_URL"));
-const HOST_FROM_DOCKER = Deno.env.get("XQUIK_STACK_HOST") ?? "host.docker.internal";
 const WEBHOOK_SECRET = z.string().min(NON_EMPTY).parse(Deno.env.get("XQUIK_WEBHOOK_SECRET")?.split(",")[0]?.trim());
 
 const operations = z.record(z.string(), z.unknown());
@@ -49,6 +41,7 @@ async function fakeXquik(sql: Sql, run: (seen: Row[]) => Promise<void>): Promise
     const url = new URL(request.url);
     seen.push({
       body: parseJson((await request.text()) || "null"),
+      idempotencyKey: request.headers.get("idempotency-key"),
       method: request.method,
       path: url.pathname,
       query: Object.fromEntries(url.searchParams),
@@ -67,19 +60,6 @@ async function fakeXquik(sql: Sql, run: (seen: Row[]) => Promise<void>): Promise
     await sql`delete from vault.secrets where name = 'xquik_base_url'`;
     await server.shutdown();
   }
-}
-
-async function settled(sql: Sql, id: string, attempts: number): Promise<Row | undefined> {
-  await sql`select xquik.collect()`;
-  const [finished] = await sql`select status, http_status, response from public.xquik_actions
-    where id = ${id} and status <> 'sent'`;
-  if (attempts === ONE_ATTEMPT || finished) {
-    return finished;
-  }
-  const { promise, resolve } = Promise.withResolvers<number>();
-  setTimeout(resolve, POLL_MS, attempts);
-  await promise;
-  return await settled(sql, id, attempts - ONE_ATTEMPT);
 }
 
 async function testTables(test: Deno.TestContext, sql: Sql): Promise<void> {
@@ -140,10 +120,14 @@ async function testCalls(test: Deno.TestContext, sql: Sql): Promise<void> {
         const params = { ...Object.fromEntries(names.map((name) => [name, `NASA ${name}`])), probe: "x y" };
         const earlier = seen.length;
         await sql`select xquik.call(${String(id)}, ${JSON.stringify(params)})`;
+        const batch = seen.slice(earlier);
+        const keyHeader = batch[0]?.["idempotencyKey"];
+        assertExpectedKey(expected.method, keyHeader, String(id));
         assertEquals(
-          seen.slice(earlier),
+          batch,
           [{
             ...PAYLOADS[expected.method],
+            idempotencyKey: keyHeader,
             method: expected.method,
             path: expected.template.replaceAll(PLACEHOLDER, "NASA%20$<name>"),
             sentVaultKey: true,
@@ -186,6 +170,7 @@ async function testWrapper(test: Deno.TestContext, client: Client, sql: Sql): Pr
         }
         assertEquals(seen, [{
           body: null,
+          idempotencyKey: null,
           method: "GET",
           path: "/api/v1/x/tweets/search",
           query: Object.fromEntries(new URLSearchParams("q=NASA")),

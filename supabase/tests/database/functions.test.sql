@@ -8,14 +8,19 @@ select set_eq(
     ('xquik.api_key()', true, 'stable'),
     ('xquik.build_request(text,jsonb)', true, 'stable'),
     ('xquik.call(text,jsonb)', true, 'volatile'),
+    ('xquik.call(text,jsonb,text)', true, 'volatile'),
     ('xquik.collect()', true, 'volatile'),
     ('xquik.enqueue(text,jsonb)', true, 'volatile'),
+    ('xquik.enqueue(text,jsonb,text)', true, 'volatile'),
+    ('xquik.idempotency_key(text,text)', true, 'volatile'),
     ('xquik.queueable_request(text,jsonb)', true, 'stable'),
     ('xquik.response_body(text,text)', false, 'immutable'),
+    ('xquik.retry(bigint)', true, 'volatile'),
     ('xquik.rows(text,jsonb)', true, 'volatile'),
     ('xquik.schedule(text,text,text,jsonb)', true, 'volatile'),
-    ('xquik.send_action()', true, 'volatile')$$,
-  'xquik holds exactly these 10 functions at these volatilities, and only response_body runs as its caller'
+    ('xquik.send_action()', true, 'volatile'),
+    ('xquik.should_retry(integer,http_header[])', true, 'immutable')$$,
+  'xquik holds exactly these 15 functions at these volatilities, and only response_body runs as its caller'
 );
 select is_empty(
   $$select p.oid::regprocedure::text from pg_catalog.pg_proc p

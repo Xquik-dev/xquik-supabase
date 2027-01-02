@@ -1,6 +1,50 @@
-import { http, inSequence, key, xquik } from "@/tests/postgres.ts";
-import type { Reply, SqlStep } from "@/tests/postgres.ts";
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertMatch, assertNotEquals } from "@std/assert";
+import { headerValue, http, inSequence, key, xquik } from "@/tests/postgres.ts";
+import type { Reply, Row, SqlStep } from "@/tests/postgres.ts";
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+const SECOND = 1;
+const THIRD = 2;
+const HTTP_SERVICE_UNAVAILABLE = 503;
+const MISSING_ACTION_ID = 999_999;
+
+function expectQueueRows(rows: readonly Row[]): void {
+  const headers = { ...key, "Content-Type": "application/json" };
+  const sent = { headers, status: "sent", timeout: 30_000 };
+  const tweetKey = headerValue(rows[SECOND]?.["headers"], "Idempotency-Key");
+  const cancelKey = headerValue(rows[THIRD]?.["headers"], "Idempotency-Key");
+  assertMatch(tweetKey, UUID_V4);
+  assertMatch(cancelKey, UUID_V4);
+  assertEquals(rows, [
+    {
+      ...sent,
+      body: null,
+      method: "GET",
+      operation: "getUser",
+      params: { id: "NASA", probe: "x y" },
+      url: `${xquik}/api/v1/x/users/NASA?probe=x+y`,
+    },
+    {
+      ...sent,
+      body: { text: "hi" },
+      headers: { ...headers, "Idempotency-Key": tweetKey },
+      method: "POST",
+      operation: "createTweet",
+      params: { text: "hi" },
+      url: `${xquik}/api/v1/x/tweets`,
+    },
+    {
+      ...sent,
+      body: null,
+      headers: { ...headers, "Idempotency-Key": cancelKey },
+      method: "DELETE",
+      operation: "cancelExtraction",
+      params: { id: "7" },
+      url: `${xquik}/api/v1/extractions/7`,
+    },
+    { ...sent, body: null, method: "GET", operation: "getAccount", params: {}, url: `${xquik}/api/v1/account` },
+  ]);
+}
 
 const ANSWERED: readonly Reply[] = [
   [http.ok, "application/json", '{"ok": true}'],
@@ -18,40 +62,10 @@ const queueSteps: readonly SqlStep[] = [
       await sql`select xquik.enqueue('createTweet', '{"text": "hi"}')`;
       await sql`select xquik.enqueue('cancelExtraction', '{"id": "7"}')`;
       await sql`select xquik.enqueue('getAccount')`;
-      const headers = { ...key, "Content-Type": "application/json" };
-      const sent = { headers, status: "sent", timeout: 30_000 };
-      assertEquals(
-        await sql`select a.operation_id as operation, a.params, a.status, q.method, q.url, q.headers, q.body,
+      const rows = await sql`select a.operation_id as operation, a.params, a.status, q.method, q.url, q.headers, q.body,
           q.timeout_milliseconds::integer as timeout
-        from public.xquik_actions a join net.http_request_queue q on q.id = a.request_id order by a.id`,
-        [
-          {
-            ...sent,
-            body: null,
-            method: "GET",
-            operation: "getUser",
-            params: { id: "NASA", probe: "x y" },
-            url: `${xquik}/api/v1/x/users/NASA?probe=x+y`,
-          },
-          {
-            ...sent,
-            body: { text: "hi" },
-            method: "POST",
-            operation: "createTweet",
-            params: { text: "hi" },
-            url: `${xquik}/api/v1/x/tweets`,
-          },
-          {
-            ...sent,
-            body: null,
-            method: "DELETE",
-            operation: "cancelExtraction",
-            params: { id: "7" },
-            url: `${xquik}/api/v1/extractions/7`,
-          },
-          { ...sent, body: null, method: "GET", operation: "getAccount", params: {}, url: `${xquik}/api/v1/account` },
-        ],
-      );
+        from public.xquik_actions a join net.http_request_queue q on q.id = a.request_id order by a.id`;
+      expectQueueRows(rows);
     },
   },
   {
@@ -158,6 +172,63 @@ const queueSteps: readonly SqlStep[] = [
         { nonce: "fresh" },
         { nonce: "recent" },
       ]);
+    },
+  },
+  {
+    name: "xquik.enqueue stores Idempotency-Key and xquik.retry resends failed actions with the same key",
+    run: async ({ sql }): Promise<void> => {
+      const [first] = await sql`select xquik.enqueue('createTweet', '{"text": "auto"}') as id`;
+      const [custom] = await sql`select xquik.enqueue('createTweet', '{"text": "custom"}', 'queue-key-1') as id`;
+      await sql`insert into net._http_response (id, status_code, content_type, content)
+        select request_id, ${HTTP_SERVICE_UNAVAILABLE}, 'application/json', '{"error": "busy"}'
+        from public.xquik_actions where id in (${first?.["id"]}, ${custom?.["id"]})`;
+      await sql`select xquik.collect()`;
+      assertEquals(await sql`select xquik.retry(${first?.["id"]}) as id`, [{ id: first?.["id"] }]);
+      assertEquals(await sql`select xquik.retry(${custom?.["id"]}) as id`, [{ id: custom?.["id"] }]);
+      const queued = await sql`select headers from net.http_request_queue order by id`;
+      const keys = queued.map((row) => headerValue(row["headers"], "Idempotency-Key"));
+      assertMatch(keys[0] ?? "", UUID_V4);
+      assertEquals([keys[SECOND], keys[THIRD], keys[THIRD + SECOND]], ["queue-key-1", keys[0], "queue-key-1"]);
+    },
+  },
+  {
+    name: "xquik.retry rejects non-failed or missing actions, and xquik.enqueue rejects invalid keys",
+    run: async ({ failure, sql }): Promise<void> => {
+      const [failed] = await sql`select xquik.enqueue('createTweet', '{"text": "fail"}') as id`;
+      const [done] = await sql`select xquik.enqueue('createTweet', '{"text": "ok"}') as id`;
+      await sql`insert into net._http_response (id, status_code, content_type, content)
+        select request_id, ${HTTP_SERVICE_UNAVAILABLE}, 'application/json', '{}'
+        from public.xquik_actions where id = ${failed?.["id"]}`;
+      await sql`insert into net._http_response (id, status_code, content_type, content)
+        select request_id, ${http.created}, 'application/json', '{"id": "1"}'
+        from public.xquik_actions where id = ${done?.["id"]}`;
+      await sql`select xquik.collect()`;
+      assertEquals(
+        [
+          await failure(async () => await sql`select xquik.retry(${done?.["id"]})`),
+          await failure(async () => await sql`select xquik.retry(${MISSING_ACTION_ID})`),
+          await failure(async () => await sql`select xquik.enqueue('createTweet', '{"text": "x"}', 'bad key')`),
+        ],
+        [
+          { message: `No failed Xquik action has id ${String(done?.["id"])}` },
+          { message: `No failed Xquik action has id ${String(MISSING_ACTION_ID)}` },
+          { message: "Idempotency-Key must be 1 to 255 visible ASCII characters" },
+        ],
+      );
+    },
+  },
+  {
+    name: "xquik.schedule generates a distinct Idempotency-Key for each scheduled write run",
+    run: async ({ query, sql }): Promise<void> => {
+      await sql`select xquik.schedule('daily-tweet', '0 * * * *', 'createTweet', '{"text": "daily"}')`;
+      const [job] = await sql`select command from cron.job where jobname = 'daily-tweet'`;
+      await query(String(job?.["command"]));
+      await query(String(job?.["command"]));
+      const scheduled = await sql`select idempotency_key from public.xquik_actions
+        where params = '{"text": "daily"}'::jsonb order by id`;
+      assertMatch(String(scheduled[0]?.["idempotency_key"]), UUID_V4);
+      assertMatch(String(scheduled[SECOND]?.["idempotency_key"]), UUID_V4);
+      assertNotEquals(scheduled[0]?.["idempotency_key"], scheduled[SECOND]?.["idempotency_key"]);
     },
   },
 ];

@@ -5,6 +5,7 @@ import callSteps from "@/tests/sql_call_test.ts";
 import { Client } from "pg";
 import { Constants } from "@shared/database.types.ts";
 import foreignTableSteps from "@/tests/sql_foreign_tables_test.ts";
+import idempotencySteps from "@/tests/sql_idempotency_test.ts";
 import normalizeTypes from "@/scripts/types.ts";
 import queueSteps from "@/tests/sql_queue_test.ts";
 import tableSteps from "@/tests/sql_tables_test.ts";
@@ -20,7 +21,13 @@ const HEX = 16;
 const BYTE_DIGITS = 2;
 const PROVE = ["--norc", "--failures", "--comments", "--directives", "--recurse", "--ext=.sql", "--ext=.pg"];
 const PSQL = "psql --no-psqlrc --no-align --quiet --tuples-only --pset=pager=off --set=ON_ERROR_STOP=1 --file";
-const STEPS: readonly SqlStep[] = [...callSteps, ...queueSteps, ...tableSteps, ...foreignTableSteps];
+const STEPS: readonly SqlStep[] = [
+  ...callSteps,
+  ...idempotencySteps,
+  ...queueSteps,
+  ...tableSteps,
+  ...foreignTableSteps,
+];
 
 async function run(command: string, args: string[], env: Record<string, string> = {}): Promise<string> {
   const { success, stdout, stderr } = await new Deno.Command(command, { args, env }).output();

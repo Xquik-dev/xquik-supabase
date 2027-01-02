@@ -21,12 +21,22 @@ create table extensions.http_curlopts (
   value text not null
 );
 
+create sequence extensions.http_call_seq;
+
 create table extensions.http_replies (
   id bigint generated always as identity primary key,
   status bigint not null,
   content_type text,
-  content text
+  content text,
+  headers extensions.http_header[],
+  call_num bigint,
+  error_msg text
 );
+
+create function extensions.http_call_count() returns bigint
+language sql as $$
+  select case when is_called then last_value else 0 end from extensions.http_call_seq;
+$$;
 
 create table extensions.http_calls (
   id bigint generated always as identity primary key,
@@ -47,13 +57,22 @@ language sql as $$
 $$;
 
 create function extensions.http(request extensions.http_request) returns extensions.http_response
-language sql as $$
+language plpgsql as $$
+declare
+  seq bigint := nextval('extensions.http_call_seq');
+  picked extensions.http_replies;
+begin
   insert into extensions.http_calls (request, curlopts)
   select request, coalesce(jsonb_object_agg(o.name, o.value), '{}') from extensions.http_curlopts o;
-  select (r.status::integer, r.content_type, null, r.content)::extensions.http_response
-  from extensions.http_replies r
-  order by r.id desc
-  limit 1;
+  select * into picked from extensions.http_replies r where r.call_num = seq limit 1;
+  if not found then
+    select * into picked from extensions.http_replies r where r.call_num is null order by r.id desc limit 1;
+  end if;
+  if picked.error_msg is not null then
+    raise exception '%', picked.error_msg;
+  end if;
+  return (picked.status::integer, picked.content_type, picked.headers, picked.content)::extensions.http_response;
+end;
 $$;
 
 create function extensions.urlencode(string text) returns text

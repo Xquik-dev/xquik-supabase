@@ -1,4 +1,4 @@
-select plan(71);
+select plan(73);
 
 select has_schema('xquik', 'the xquik schema exists');
 select schema_owner_is('xquik', 'postgres', 'postgres owns the xquik schema');
@@ -27,8 +27,11 @@ select col_is_pk('xquik', 'operations', 'operation_id', 'xquik.operations is key
 
 select columns_are(
   'public', 'xquik_actions',
-  array['id', 'operation_id', 'params', 'status', 'request_id', 'http_status', 'response', 'created_at', 'finished_at'],
-  'public.xquik_actions has exactly its 9 columns'
+  array[
+    'id', 'operation_id', 'params', 'status', 'request_id', 'http_status', 'response', 'created_at', 'finished_at',
+    'idempotency_key'
+  ],
+  'public.xquik_actions has exactly its 10 columns'
 );
 select col_type_is('public', 'xquik_actions', 'id', 'bigint', 'public.xquik_actions.id is bigint');
 select col_type_is('public', 'xquik_actions', 'operation_id', 'text', 'public.xquik_actions.operation_id is text');
@@ -44,6 +47,9 @@ select col_type_is(
   'public', 'xquik_actions', 'finished_at', 'timestamp with time zone',
   'public.xquik_actions.finished_at is timestamptz'
 );
+select col_type_is(
+  'public', 'xquik_actions', 'idempotency_key', 'text', 'public.xquik_actions.idempotency_key is text'
+);
 select col_not_null('public', 'xquik_actions', 'id', 'public.xquik_actions.id is required');
 select col_not_null('public', 'xquik_actions', 'operation_id', 'public.xquik_actions.operation_id is required');
 select col_not_null('public', 'xquik_actions', 'params', 'public.xquik_actions.params is required');
@@ -53,6 +59,7 @@ select col_is_null('public', 'xquik_actions', 'http_status', 'public.xquik_actio
 select col_is_null('public', 'xquik_actions', 'response', 'public.xquik_actions.response is optional');
 select col_not_null('public', 'xquik_actions', 'created_at', 'public.xquik_actions.created_at is required');
 select col_is_null('public', 'xquik_actions', 'finished_at', 'public.xquik_actions.finished_at is optional');
+select col_is_null('public', 'xquik_actions', 'idempotency_key', 'public.xquik_actions.idempotency_key is optional');
 select is(
   (select attidentity from pg_catalog.pg_attribute
     where attrelid = 'public.xquik_actions'::regclass and attname = 'id'),
@@ -132,8 +139,10 @@ select set_eq(
     ('public.xquik_actions',
     'CHECK (((status = ''queued''::text) = (request_id IS NULL)))'),
     ('public.xquik_actions',
-    'CHECK (((status = ANY (ARRAY[''succeeded''::text, ''failed''::text])) = (finished_at IS NOT NULL)))')$$,
-  'the tables hold exactly these 5 checks on method, kind, status, request_id and finished_at'
+    'CHECK (((status = ANY (ARRAY[''succeeded''::text, ''failed''::text])) = (finished_at IS NOT NULL)))'),
+    ('public.xquik_actions',
+    'CHECK (((idempotency_key IS NULL) OR (idempotency_key ~ ''^[!-~]{1,255}$''::text)))')$$,
+  'the tables hold exactly these 6 checks on method, kind, status, request_id, finished_at and idempotency_key'
 );
 
 select table_owner_is('xquik', 'operations', 'postgres', 'postgres owns xquik.operations');

@@ -4,6 +4,32 @@ const OBJECT_ALIAS = /^export type (?<name>\w+) = \{$(?<body>.*?)^\};$/gmsv;
 const ONE_LETTER_INFER = /(?<key>\w+): infer \p{Lu};(?<gap>\s+\} \? )\p{Lu}$/gmv;
 const DECLARATION = /^export (?<keyword>const|interface|type) (?<name>\w+)/gmv;
 const EXPORT_PREFIX = "export ";
+const TABLE_BLOCK =
+  /(?<head> {6}"\w+": \{\n {8}Row: \{[\s\S]*?\n {8}\});\n {8}ComputedFields: never;\n {8}Insert: (?<insert>\{[\s\S]*?\n {8}\});\n {8}Update: (?<update>\{[\s\S]*?\n {8}\});\n {8}Relationships: \[\];\n {6}\};/gv;
+const TABLE_SHAPE = `interface TableShape<Row, Insert> {
+  Row: Row;
+  ComputedFields: never;
+  Insert: Insert;
+  Update: Partial<Insert>;
+  Relationships: [];
+}
+`;
+
+function dedupeTableUpdates(types: string): string {
+  const rewritten = types.replaceAll(
+    TABLE_BLOCK,
+    (entry: string, head: string, insert: string, update: string): string => {
+      if (insert.replaceAll('": ', '"?: ') !== update) {
+        return entry;
+      }
+      return `${head.replace("{\n        Row: ", "TableShape<")}, ${insert}>;`;
+    },
+  );
+  if (rewritten === types) {
+    return types;
+  }
+  return `${TABLE_SHAPE}\n${rewritten}`;
+}
 
 function withoutEmptyKinds(types: string): string {
   let text = types;
@@ -30,10 +56,12 @@ function exportsLast(types: string): string {
 }
 
 function normalizeTypes(types: string): string {
-  const lintClean = withoutEmptyKinds(types)
-    .replaceAll(EMPTY_MEMBER, "Record<symbol, never>")
-    .replaceAll(OBJECT_ALIAS, "export interface $<name> {$<body>}")
-    .replaceAll(ONE_LETTER_INFER, "$<key>: infer $<key>;$<gap>$<key>");
+  const lintClean = dedupeTableUpdates(
+    withoutEmptyKinds(types)
+      .replaceAll(EMPTY_MEMBER, "Record<symbol, never>")
+      .replaceAll(OBJECT_ALIAS, "export interface $<name> {$<body>}")
+      .replaceAll(ONE_LETTER_INFER, "$<key>: infer $<key>;$<gap>$<key>"),
+  );
   return exportsLast(lintClean);
 }
 

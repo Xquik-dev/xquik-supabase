@@ -1,19 +1,13 @@
-import { http, inSequence, key, xquik } from "@/tests/postgres.ts";
-import type { Reply, Row, Sql, SqlStep } from "@/tests/postgres.ts";
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertMatch } from "@std/assert";
+import { headerValue, http, httpCalls, inSequence, key, xquik } from "@/tests/postgres.ts";
+import type { Reply, Sql, SqlStep } from "@/tests/postgres.ts";
 
 const ONE = 1;
 const TWO = 2;
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 
 async function reply(sql: Sql, [status, type, content]: Reply): Promise<void> {
   await sql`insert into extensions.http_replies (status, content_type, content) values (${status}, ${type}, ${content})`;
-}
-
-async function httpCalls(sql: Sql): Promise<Row[]> {
-  return await sql`select (c.request).method, (c.request).uri as url,
-      (select jsonb_object_agg(h.field, h.value) from unnest((c.request).headers) h) as headers,
-      (c.request).content_type as type, (c.request).content::jsonb as body, c.curlopts
-    from extensions.http_calls c order by c.id`;
 }
 
 const callSteps: readonly SqlStep[] = [
@@ -22,10 +16,13 @@ const callSteps: readonly SqlStep[] = [
     run: async ({ sql }): Promise<void> => {
       await reply(sql, [http.created, "application/json", '{"id": "1"}']);
       assertEquals(await sql`select xquik.call('createTweet', '{"text": "hi"}') as answer`, [{ answer: { id: "1" } }]);
+      const [call] = await httpCalls(sql);
+      const idemKey = headerValue(call?.["headers"], "Idempotency-Key");
+      assertMatch(idemKey, UUID_V4);
       assertEquals(await httpCalls(sql), [{
         body: { text: "hi" },
         curlopts: { CURLOPT_TIMEOUT_MS: "30000" },
-        headers: key,
+        headers: { ...key, "Idempotency-Key": idemKey },
         method: "POST",
         type: "application/json",
         url: `${xquik}/api/v1/x/tweets`,

@@ -104,3 +104,39 @@ Deno.test("scripts/types.ts rewrites each file it names", async () => {
   const contents = await Promise.all(files.map(async (file) => await Deno.readTextFile(file)));
   assertEquals(contents, [normalized.join(""), normalized.join("")]);
 });
+
+Deno.test("normalizeTypes collapses Update matching Partial<Insert> into TableShape", () => {
+  const custom = [
+    '      "custom": {',
+    '        Row: {\n          "id": string;\n        };',
+    "        ComputedFields: never;",
+    '        Insert: {\n          "id": string;\n        };',
+    '        Update: {\n          "id"?: never;\n        };',
+    "        Relationships: [];",
+    "      };",
+  ].join("\n");
+  const generated = [
+    '      "items": {',
+    '        Row: {\n          "id": string;\n        };',
+    "        ComputedFields: never;",
+    '        Insert: {\n          "id": string;\n        };',
+    '        Update: {\n          "id"?: string;\n        };',
+    "        Relationships: [];",
+    "      };",
+    custom,
+  ].join("\n");
+  const expected = [
+    "interface TableShape<Row, Insert> {",
+    "  Row: Row;",
+    "  ComputedFields: never;",
+    "  Insert: Insert;",
+    "  Update: Partial<Insert>;",
+    "  Relationships: [];",
+    "}",
+    "",
+    '      "items": TableShape<{\n          "id": string;\n        }, {\n          "id": string;\n        }>;',
+    custom,
+    "export type {  };\nexport {  };\n",
+  ].join("\n");
+  assertEquals(normalizeTypes(generated), expected);
+});

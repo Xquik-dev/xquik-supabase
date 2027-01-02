@@ -39,3 +39,9 @@
   Xquik app turns on. `getSportsGameView` takes the game in 1 options object,
   and `xquik-webhook` no longer writes console logs.
 - `xquik.call`, `xquik_actions`, and `getSportsGameView` now check path IDs more strictly before sending requests. Apply the new migration to include this update. Standard IDs and usernames work as before.
+- Send an `Idempotency-Key` header on every non-GET request in `xquik.call`, `public.xquik_actions`, and `createXquik()`.
+  Each write generates 1 UUID v4 key when omitted and reuses that key across retries.
+  Callers may pass a custom key of 1 to 255 visible ASCII characters.
+  Add `xquik.retry(action_id)` to resend a failed action with its stored key.
+  Apply the new migrations to add `public.xquik_actions.idempotency_key` and update the SQL functions.
+  Thanks to [byfor](https://x.com/byfor88) for reporting the missing `Idempotency-Key` header on writes.
