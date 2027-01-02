@@ -1,9 +1,9 @@
-# X (Twitter) Data & API in Supabase with Xquik
+# Twitter API & X data toolkit for Supabase by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Supabase toolkit calls the Xquik X (Twitter) API.
+This Supabase toolkit calls the Xquik Twitter API and X API.
 
 Use this Supabase toolkit to search tweets, read posts & query X (Twitter) data from SQL.
 Edge Functions call the X (Twitter) data API and store signed webhook events.
