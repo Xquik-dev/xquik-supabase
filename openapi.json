@@ -7063,7 +7063,7 @@
         "security": [{ "apiKey": [] }, { "oauthBearer": [] }],
         "requestBody": {
           "required": true,
-          "description": "1 tweet URL or ID under any accepted alias. For a bulk download, send up to 50 tweet URLs or IDs as an array. A non-empty `tweetIds` uses bulk mode.",
+          "description": "1 tweet URL or ID under any accepted alias. For a bulk download, send an array of tweet URLs or IDs within the 1,048,576-byte (1 MiB) JSON request body cap. A non-empty `tweetIds` uses bulk mode.",
           "content": {
             "application/json": {
               "schema": {
@@ -7090,8 +7090,8 @@
                   "tweetIds": {
                     "type": "array",
                     "items": { "type": "string", "maxLength": 2048 },
-                    "maxItems": 50,
-                    "description": "Up to 50 tweet URLs or IDs. An item that names no post gets 400 `invalid_tweet_id`, which says which item.",
+                    "maxItems": 262144,
+                    "description": "Tweet URLs or IDs within the 1,048,576-byte (1 MiB) JSON request body cap. An item that names no post gets 400 `invalid_tweet_id`, which says which item.",
                     "example": ["1234567890", "1234567891"]
                   }
                 }
