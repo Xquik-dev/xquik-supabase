@@ -1,4 +1,4 @@
-# Twitter API & X data toolkit for Supabase by Xquik
+# Twitter API & X Data Toolkit for Supabase by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
